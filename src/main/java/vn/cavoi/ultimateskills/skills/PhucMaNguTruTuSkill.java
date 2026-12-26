@@ -136,11 +136,13 @@ public final class PhucMaNguTruTuSkill {
         }
 
         // Dung ngoi den / kham tho bien dang hoac khoi thit nhieu mat bang BlockDisplay
-        Vector lookDir = caster.getLocation().getDirection().setY(0);
-        if (lookDir.lengthSquared() < 0.01) {
-            lookDir = new Vector(0, 0, 1);
+        Vector lookDirection = caster.getLocation().getDirection().setY(0);
+        if (lookDirection.lengthSquared() < 0.01) {
+            lookDirection = new Vector(0, 0, 1);
         }
-        lookDir.normalize();
+        lookDirection.normalize();
+        final Vector lookDir = lookDirection;
+
         Vector rightDir = lookDir.clone().crossProduct(new Vector(0, 1, 0)).normalize();
         float yawRad = (float) Math.atan2(-lookDir.getX(), lookDir.getZ());
 
