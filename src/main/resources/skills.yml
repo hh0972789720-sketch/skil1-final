@@ -1,0 +1,97 @@
+# ======================================================
+#  Ca Voi Ultimate Skills - Cau hinh chi tiet 5 ky nang
+#  Gan vao bat ky vat pham nao bang lenh: /skill <vankiem|thiendao|thuctu|voluong|phucma>
+#  Kich hoat: Chuot phai voi vat pham da gan skill
+# ======================================================
+
+skills:
+  van_kiem_quy_tong:
+    enabled: true
+    command-alias: "vankiem"
+    display-name: "Vạn Kiếm Quy Tông"
+    permission: "cavoi.skill.vankiem"
+    cooldown: 30
+    damage-per-sword: 3.5
+    sword-count: 24
+    target-range: 15
+    orbit-radius: 3.2
+    hover-seconds: 1.15
+    projectile-speed: 28
+    particle-density: 1
+    sound-volume: 1
+    display-sword-material: "DIAMOND_SWORD"
+
+  thien_dao_giang_lam:
+    enabled: true
+    command-alias: "thiendao"
+    display-name: "Thiên Đạo Giáng Lâm"
+    permission: "cavoi.skill.thiendao"
+    cooldown: 40
+    damage: 18
+    max-range: 30
+    damage-radius: 5
+    sword-scale: 7.5
+    spawn-height: 22
+    fall-speed: 38
+    particle-density: 1.2
+    sound-volume: 1
+
+  thuc_tu:
+    enabled: true
+    command-alias: "thuctu"
+    display-name: "Thức Tử"
+    permission: "cavoi.skill.thuctu"
+    cooldown: 35
+    damage: 24
+    charge-seconds: 3
+    # Ban ra qua cau nang luong tim sieu nhanh (block/tick, 3.6 = ~72 block/giay)
+    beam-range: 30
+    orb-speed: 3.6
+    impact-size: 8
+    amethyst-count: 4
+    knockback-strength: 1.8
+    unbreakable-shield-radius: 10
+    particle-density: 1.3
+    sound-volume: 1
+
+  vo_luong_khong_su:
+    enabled: true
+    command-alias: "voluong"
+    display-name: "Vô Lượng Không Sứ"
+    permission: "cavoi.skill.voluong"
+    cooldown: 60
+    wave-damage: 4.5
+    # Hinh qua bong (qua cau Sculk) - ban kinh sphere-radius = duong kinh / 2
+    sphere-radius: 15
+    box-size: 30
+    box-height: 15
+    duration-seconds: 8
+    wave-interval-seconds: 1.5
+    strength-level: 2
+    slowness-amplifier: 6
+    unbreakable-while-active: true
+    restore-blocks-on-end: true
+    use-display-walls-fallback: true
+    particle-density: 1.1
+    sound-volume: 1
+
+  phuc_ma_ngu_tru_tu:
+    enabled: true
+    command-alias: "phucma"
+    display-name: "Phục Ma Ngự Trù Tử"
+    permission: "cavoi.skill.phucma"
+    cooldown: 60
+    slash-damage: 3
+    # Hinh qua cau ket gioi bang block CRIMSON_NYLIUM giong Vo Luong Khong Su
+    domain-block: "CRIMSON_NYLIUM"
+    sphere-radius: 15
+    duration-seconds: 8
+    slash-interval-ticks: 6
+    strength-level: 2
+    slowness-amplifier: 4
+    # temple = ngoi den/kham tho Phat giao bien dang | flesh = khoi thit nhieu mat chua hoan chinh
+    shrine-style: "temple"
+    unbreakable-while-active: true
+    restore-blocks-on-end: true
+    particle-density: 1.35
+    sound-volume: 1

@@ -1,0 +1,50 @@
+# ======================================================
+#  CaVoiUltimateSkills - Cau hinh chung
+#  Server: Paper 1.21.11 | Java: 21
+#  Co che: Cam bat ky vat pham nao tren tay dung lenh /skill <ten skill>
+#          Sau do dung chuot phai de kich hoat ky nang
+# ======================================================
+
+prefix: "&8[&3Cá Voi&8] &r"
+gui:
+  title: "Cá Voi Ultimate Skills"
+  rows: 3
+
+binding:
+  # false = gan duoc len TAT CA vat pham (tru tay trong). true = chi vu khi.
+  require-weapon-in-hand: false
+  allow-replace-bound-skill: true
+  allowed-weapon-patterns:
+    - "_SWORD"
+    - "_AXE"
+    - "TRIDENT"
+    - "MACE"
+    - "BOW"
+    - "CROSSBOW"
+
+protection:
+  # Khong pha spawn hoac khu vuc duoc bao ve
+  protect-spawn: true
+  spawn-protection-radius: 0
+  respect-worldguard: true
+  respect-griefprevention: true
+  allow-pvp: true
+  blocked-worlds:
+    - world_lobby
+    - spawn_world
+
+messages:
+  no-permission: "&cBan khong co quyen thuc hien thao tac nay!"
+  skill-disabled: "&cKy nang nay hien dang bi tat boi quan tri vien."
+  cooldown: "&eKy nang &f{skill} &edang hoi chieu: &c{time}s"
+  protected-area: "&cKhong the kich hoat ky nang trong khu vuc spawn hoac vung duoc bao ve!"
+  no-target: "&eKhong tim thay muc tieu trong pham vi &f{range} block&e."
+  must-hold-weapon: "&cBan phai cam mot vat pham tren tay chinh de gan skill!"
+  already-bound: "&eVat pham nay da duoc gan san ky nang. Dung &f/skill remove &etruoc khi gan moi!"
+  bound-success: "&aDa gan thanh cong ky nang &b{skill} &avao vat pham tren tay! Nhan &echuot phai &ade kich hoat."
+  unbound-success: "&aDa go ky nang khoi vat pham tren tay."
+  no-bound-skill: "&eVat pham tren tay hien chua duoc gan ky nang nao."
+  cannot-break-active: "&cKhong the pha huy khu vuc dang kich hoat ky nang!"
+  reloaded: "&aDa tai lai cau hinh va skills.yml thanh cong!"
+  reset-cd: "&aDa xoa cooldown tat ca ky nang cho &f{player}&a."
+  skill-cast: "&bDa kich hoat &f{skill}&b!"
