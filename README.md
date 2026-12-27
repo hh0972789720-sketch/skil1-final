@@ -17,6 +17,12 @@ Plugin kỹ năng tối thượng cho máy chủ **Minecraft Paper 1.21.11** (Ja
 | `/skill thuctu` | Gắn **Thức Tử** vào vật phẩm đang cầm |
 | `/skill voluong` | Gắn **Vô Lượng Không Sứ** vào vật phẩm đang cầm |
 | `/skill phucma` | Gắn **Phục Ma Ngự Trù Tử** vào vật phẩm đang cầm |
+| `/skill tethien` | Gắn **Tề Thiên** vào vật phẩm đang cầm |
+| `/skill tethien2` | Gắn **Tề Thiên 2** vào vật phẩm đang cầm |
+| `/skill thienthach` | Gắn **Thiên Thạch Giới** vào vật phẩm đang cầm |
+| `/skill hoden` | Gắn **Hố Đen** vào vật phẩm đang cầm |
+| `/skill bijan` | Gắn **Sa Mạc Thần Thú** vào vật phẩm đang cầm |
+| `/skill flo` | Gắn **Hào Hoa** vào vật phẩm đang cầm |
 | `/skill remove` | Gỡ kỹ năng khỏi vật phẩm đang cầm trên tay |
 | `/skill` hoặc `/skill gui` | Mở GUI 27 ô xem thông số & gắn nhanh vào vật phẩm đang cầm |
 | `/skill reload` | Tải lại `config.yml` và `skills.yml` (Admin) |

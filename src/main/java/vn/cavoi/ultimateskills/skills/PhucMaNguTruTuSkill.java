@@ -80,6 +80,21 @@ public final class PhucMaNguTruTuSkill {
         double density = config.getDouble(TYPE, "particle-density", 1.35);
         float volume = (float) config.getDouble(TYPE, "sound-volume", 1.0);
 
+        // Khong cho phep mo cung luc voi Vo Luong Khong Su hoac Phuc Ma Ngu Tru Tu khac
+        final UUID domainToken = protection.tryAcquireDomain(caster, TYPE, (durationSeconds + 1L) * 1000L);
+        if (domainToken == null) {
+            ProtectionManager.ActiveDomain cur = protection.getActiveDomain();
+            String owner = cur != null ? cur.ownerName() : "người chơi khác";
+            String skillName = cur != null ? config.getSkillName(cur.skillType()) : "Lãnh Địa";
+            String timeLeft = cur != null ? String.valueOf(cur.remainingSeconds()) : "?";
+            caster.sendMessage(config.formatMessage("domain-active", Map.of(
+                    "skill", skillName,
+                    "owner", owner,
+                    "time", timeLeft
+            )));
+            return false;
+        }
+
         UUID shieldToken = unbreakable
                 ? protection.registerProtectedSphere(center, radius + 1.5, (durationSeconds + 1L) * 1000L)
                 : null;
@@ -136,15 +151,13 @@ public final class PhucMaNguTruTuSkill {
         }
 
         // Dung ngoi den / kham tho bien dang hoac khoi thit nhieu mat bang BlockDisplay
-        Vector lookDirection = caster.getLocation().getDirection().setY(0);
-        if (lookDirection.lengthSquared() < 0.01) {
-            lookDirection = new Vector(0, 0, 1);
+        Vector rawLookDir = caster.getLocation().getDirection().setY(0);
+        if (rawLookDir.lengthSquared() < 0.01) {
+            rawLookDir = new Vector(0, 0, 1);
         }
-        lookDirection.normalize();
-        final Vector lookDir = lookDirection;
-
-        Vector rightDir = lookDir.clone().crossProduct(new Vector(0, 1, 0)).normalize();
-        float yawRad = (float) Math.atan2(-lookDir.getX(), lookDir.getZ());
+        final Vector lookDir = rawLookDir.normalize();
+        final Vector rightDir = lookDir.clone().crossProduct(new Vector(0, 1, 0)).normalize();
+        final float yawRad = (float) Math.atan2(-lookDir.getX(), lookDir.getZ());
 
         Location shrineBase = center.clone().add(lookDir.clone().multiply(-3.2));
         List<BlockDisplay> shrineDisplays = new ArrayList<>();
@@ -169,12 +182,21 @@ public final class PhucMaNguTruTuSkill {
         trackedDisplays.addAll(shrineDisplays);
         trackedDisplays.addAll(sealDisplays);
 
+        // Ban than nhan Suc Manh II + Nhin Trong Bong Toi trong 1 phut (1200 ticks = 60 giay)
         caster.addPotionEffect(new PotionEffect(
                 PotionEffectType.STRENGTH,
-                durationSeconds * 20 + 20,
-                Math.max(0, strengthLevel - 1),
+                1200,
+                Math.max(1, strengthLevel - 1),
                 false,
                 true,
+                true
+        ));
+        caster.addPotionEffect(new PotionEffect(
+                PotionEffectType.NIGHT_VISION,
+                1200,
+                0,
+                false,
+                false,
                 true
         ));
 
@@ -287,6 +309,7 @@ public final class PhucMaNguTruTuSkill {
                 if (shieldToken != null) {
                     protection.unregisterProtectedSphere(shieldToken);
                 }
+                protection.releaseDomain(domainToken);
                 world.playSound(center, Sound.BLOCK_END_PORTAL_FRAME_FILL, volume, 0.5f);
             }
         }.runTaskTimer(plugin, 1L, 1L);

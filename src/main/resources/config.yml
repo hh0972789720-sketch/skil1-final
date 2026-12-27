@@ -45,6 +45,7 @@ messages:
   unbound-success: "&aDa go ky nang khoi vat pham tren tay."
   no-bound-skill: "&eVat pham tren tay hien chua duoc gan ky nang nao."
   cannot-break-active: "&cKhong the pha huy khu vuc dang kich hoat ky nang!"
+  domain-active: "&cHien dang co lanh dia &f{skill} &ccua &e{owner} &c(con &f{time}s&c)! Hay cho het hieu luc moi co the banh truong."
   reloaded: "&aDa tai lai cau hinh va skills.yml thanh cong!"
   reset-cd: "&aDa xoa cooldown tat ca ky nang cho &f{player}&a."
   skill-cast: "&bDa kich hoat &f{skill}&b!"

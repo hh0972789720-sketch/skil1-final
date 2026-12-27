@@ -3,7 +3,7 @@ version: '1.0.0'
 main: vn.cavoi.ultimateskills.CaVoiUltimateSkills
 api-version: '1.21'
 authors: [CaVoiMC]
-description: He thong 5 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan skill vao bat ky vat pham nao bang lenh /skill <ten skill> va chuot phai de kich hoat.
+description: He thong 11 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan skill vao bat ky vat pham nao bang lenh /skill <ten skill> va chuot phai de kich hoat.
 softdepend:
   - WorldGuard
   - GriefPrevention
@@ -12,7 +12,7 @@ commands:
   skill:
     description: Gan ky nang vao vat pham dang cam tren tay hoac mo GUI
     aliases: [cavoi, skills, cvskill]
-    usage: /skill <vankiem|thiendao|thuctu|voluong|phucma|remove|gui|reload|toggle|resetcd>
+    usage: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|remove|gui|reload|toggle|resetcd>
     permission: cavoi.use
 
 permissions:
@@ -39,4 +39,22 @@ permissions:
     default: true
   cavoi.skill.phucma:
     description: Gan va su dung ky nang Phuc Ma Ngu Tru Tu
+    default: true
+  cavoi.skill.tethien:
+    description: Gan va su dung ky nang Te Thien
+    default: true
+  cavoi.skill.tethien2:
+    description: Gan va su dung ky nang Te Thien 2
+    default: true
+  cavoi.skill.thienthach:
+    description: Gan va su dung ky nang Thien Thach Gioi
+    default: true
+  cavoi.skill.hoden:
+    description: Gan va su dung ky nang Ho Den
+    default: true
+  cavoi.skill.bijan:
+    description: Gan va su dung ky nang Sa Mac Than Thu (Bijan)
+    default: true
+  cavoi.skill.flo:
+    description: Gan va su dung ky nang Hao Hoa (Florentino nem hoa)
     default: true

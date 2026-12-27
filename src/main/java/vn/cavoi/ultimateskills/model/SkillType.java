@@ -10,7 +10,13 @@ public enum SkillType {
     THIEN_DAO_GIANG_LAM("thien_dao_giang_lam", "thiendao", "Thiên Đạo Giáng Lâm", Material.GOLDEN_SWORD, "cavoi.skill.thiendao"),
     THUC_TU("thuc_tu", "thuctu", "Thức Tử", Material.AMETHYST_CLUSTER, "cavoi.skill.thuctu"),
     VO_LUONG_KHONG_SU("vo_luong_khong_su", "voluong", "Vô Lượng Không Sứ", Material.SCULK_CATALYST, "cavoi.skill.voluong"),
-    PHUC_MA_NGU_TRU_TU("phuc_ma_ngu_tru_tu", "phucma", "Phục Ma Ngự Trù Tử", Material.NETHERITE_SWORD, "cavoi.skill.phucma");
+    PHUC_MA_NGU_TRU_TU("phuc_ma_ngu_tru_tu", "phucma", "Phục Ma Ngự Trù Tử", Material.NETHERITE_SWORD, "cavoi.skill.phucma"),
+    TE_THIEN("te_thien", "tethien", "Tề Thiên", Material.GOLD_BLOCK, "cavoi.skill.tethien"),
+    TE_THIEN_2("te_thien_2", "tethien2", "Tề Thiên 2", Material.RAW_GOLD_BLOCK, "cavoi.skill.tethien2"),
+    THIEN_THACH_GIOI("thien_thach_gioi", "thienthach", "Thiên Thạch Giới", Material.MAGMA_BLOCK, "cavoi.skill.thienthach"),
+    HO_DEN("ho_den", "hoden", "Hố Đen", Material.OBSIDIAN, "cavoi.skill.hoden"),
+    SA_MAC_THAN_THU("sa_mac_than_thu", "bijan", "Sa Mạc Thần Thú", Material.CHISELED_SANDSTONE, "cavoi.skill.bijan"),
+    HAO_HOA("hao_hoa", "flo", "Hào Hoa", Material.PINK_TULIP, "cavoi.skill.flo");
 
     private final String configKey;
     private final String commandAlias;
@@ -65,6 +71,12 @@ public enum SkillType {
             case "thuctu", "tt", "purple" -> THUC_TU;
             case "voluongkhongsu", "voluong", "khongsu", "quabong", "cau", "vl", "sculk", "domain", "void" -> VO_LUONG_KHONG_SU;
             case "phucmangutrutu", "phucma", "ngutrutu", "trutu", "shrine", "malevolent", "sukuna", "pm", "diemma", "enmaten" -> PHUC_MA_NGU_TRU_TU;
+            case "tethien", "tethiendaithanh", "nhuy", "kimcobong", "wukong", "monkey", "gay", "gaytethien", "bong" -> TE_THIEN;
+            case "tethien2", "tt2", "tethienv2", "gay2", "gaylon", "khonglo", "ruyi2", "kimcobong2" -> TE_THIEN_2;
+            case "thienthach", "thienthachgioi", "meteor", "magma", "macma", "saobang", "ttg" -> THIEN_THACH_GIOI;
+            case "hoden", "blackhole", "hole", "hd", "vutru", "hacdien", "hohacdien", "singular" -> HO_DEN;
+            case "bijan", "samac", "samacthanthu", "xebuyt", "bus", "smtt", "camel", "lacda" -> SA_MAC_THAN_THU;
+            case "flo", "florentino", "haohoa", "nemhoa", "hoa", "flower", "muaflo" -> HAO_HOA;
             default -> null;
         };
     }

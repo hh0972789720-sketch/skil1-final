@@ -1,6 +1,6 @@
 # ======================================================
-#  Ca Voi Ultimate Skills - Cau hinh chi tiet 5 ky nang
-#  Gan vao bat ky vat pham nao bang lenh: /skill <vankiem|thiendao|thuctu|voluong|phucma>
+#  Ca Voi Ultimate Skills - Cau hinh chi tiet 11 ky nang
+#  Gan vao bat ky vat pham nao bang lenh: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo>
 #  Kich hoat: Chuot phai voi vat pham da gan skill
 # ======================================================
 
@@ -60,7 +60,7 @@ skills:
     display-name: "Vô Lượng Không Sứ"
     permission: "cavoi.skill.voluong"
     cooldown: 60
-    wave-damage: 4.5
+    wave-damage: 0
     # Hinh qua bong (qua cau Sculk) - ban kinh sphere-radius = duong kinh / 2
     sphere-radius: 15
     box-size: 30
@@ -68,7 +68,7 @@ skills:
     duration-seconds: 8
     wave-interval-seconds: 1.5
     strength-level: 2
-    slowness-amplifier: 6
+    slowness-amplifier: 255
     unbreakable-while-active: true
     restore-blocks-on-end: true
     use-display-walls-fallback: true
@@ -93,5 +93,119 @@ skills:
     shrine-style: "temple"
     unbreakable-while-active: true
     restore-blocks-on-end: true
+    particle-density: 1.35
+    sound-volume: 1
+
+  te_thien:
+    enabled: true
+    command-alias: "tethien"
+    display-name: "Tề Thiên"
+    permission: "cavoi.skill.tethien"
+    cooldown: 45
+    damage: 22
+    target-range: 30
+    damage-radius: 6
+    # Cu ly va toc do dam cheo (~37 do) cam vao muc tieu
+    spawn-height: 28
+    fall-speed: 42
+    staff-scale: 1
+    # Cau tao chuan: 12 GOLD_BLOCK duoi (3x2x2) + 16x4 STRIPPED_SPRUCE_LOG giua + 12 GOLD_BLOCK tren (3x2x2)
+    gold-block-count: 12
+    spruce-height: 16
+    spruce-width: 4
+    particle-density: 1.25
+    sound-volume: 1
+
+  te_thien_2:
+    enabled: true
+    command-alias: "tethien2"
+    display-name: "Tề Thiên 2"
+    permission: "cavoi.skill.tethien2"
+    cooldown: 50
+    damage: 25
+    target-range: 32
+    damage-radius: 6.5
+    # Xuat hien truoc mat nguoi dung, lon dan trong grow-seconds roi do xuong dam thang muc tieu chi dinh
+    spawn-front-offset: 2.4
+    grow-seconds: 1.6
+    fall-speed: 46
+    staff-scale: 1
+    # Cau tao chuan: 12 GOLD_BLOCK duoi (3x2x2) + 16x4 STRIPPED_SPRUCE_LOG giua + 12 GOLD_BLOCK tren (3x2x2)
+    gold-block-count: 12
+    spruce-height: 16
+    spruce-width: 4
+    particle-density: 1.3
+    sound-volume: 1
+
+  thien_thach_gioi:
+    enabled: true
+    command-alias: "thienthach"
+    display-name: "Thiên Thạch Giới"
+    permission: "cavoi.skill.thienthach"
+    cooldown: 50
+    damage: 26
+    target-range: 32
+    damage-radius: 8
+    spawn-height: 30
+    fall-speed: 38
+    meteor-scale: 1
+    meteor-count: 6
+    ignite-ticks: 80
+    # Cau tao mua thien thach bang khoi MAGMA_BLOCK
+    meteor-block: "MAGMA_BLOCK"
+    particle-density: 1.35
+    sound-volume: 1
+
+  ho_den:
+    enabled: true
+    command-alias: "hoden"
+    display-name: "Hố Đen"
+    permission: "cavoi.skill.hoden"
+    cooldown: 55
+    # Sat thuong no tung cuc lon sau khi het duration-seconds
+    damage: 34
+    target-range: 26
+    pull-radius: 10
+    damage-radius: 9
+    duration-seconds: 5
+    pull-strength: 0.78
+    # Cau tao: loi OBSIDIAN ben trong + vo PURPLE_STAINED_GLASS lon hon bao boc ben ngoai
+    obsidian-block: "OBSIDIAN"
+    glass-block: "PURPLE_STAINED_GLASS"
+    obsidian-scale: 2.2
+    glass-scale: 4
+    particle-density: 1.4
+    sound-volume: 1
+
+  sa_mac_than_thu:
+    enabled: true
+    command-alias: "bijan"
+    display-name: "Sa Mạc Thần Thú"
+    permission: "cavoi.skill.bijan"
+    cooldown: 45
+    # Chi no khi tong trung sinh vat/nguoi choi (dam vao tuong KHONG no, KHONG dung)
+    damage: 28
+    duration-seconds: 7
+    ride-speed: 0.72
+    explosion-radius: 6.5
+    hit-radius: 2.6
+    knockup-strength: 1.05
+    particle-density: 1.35
+    sound-volume: 1
+
+  hao_hoa:
+    enabled: true
+    command-alias: "flo"
+    display-name: "Hào Hoa"
+    permission: "cavoi.skill.flo"
+    cooldown: 18
+    # Nem hoa lam choang muc tieu, roi 3 bong hoa de luot mua chem lien hoan (Flo)
+    damage: 10
+    throw-range: 18
+    flower-radius: 3.8
+    flower-duration-seconds: 6
+    slash-damage: 12
+    stun-seconds: 1.2
+    heal-per-flower: 2
     particle-density: 1.35
     sound-volume: 1

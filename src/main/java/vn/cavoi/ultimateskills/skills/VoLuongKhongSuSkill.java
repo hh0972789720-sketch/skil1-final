@@ -21,16 +21,19 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * 4. Vo Luong Khong Su:
- * - Tao KHU VUC HINH QUA BONG (qua cau Sculk ban kinh mac dinh 15 block, duong kinh 30 block).
+ * 4. Vo Luong Khong Su (Qua tai nhan thuc):
+ * - Tao KHU VUC HINH QUA BONG 100% bang khoi SCULK (khong pha tron khoi khac).
  * - Bat kha xam pham (khong ai pha duoc block / no / piston) trong suot thoi gian kich hoat.
- * - Nhot ke dich ben trong, giu chan va mat mau theo tung dot.
- * - Nguoi kich hoat nhan Strength II.
+ * - KHONG chem giet vat ly truc tiep: ep doi thu mat toan bo kha nang phan xa & van dong
+ *   (SLOWNESS 255, BLINDNESS, DARKNESS, NAUSEA, WEAKNESS 255, MINING_FATIGUE 255, khoa nhay).
+ * - Nguoi kich hoat nhan Strength II + Night Vision trong 1 phut (1200 ticks = 60s).
  * - Tu tan bien va hoan tra nguyen trang moi khoi goc khi ket thuc.
  */
 public final class VoLuongKhongSuSkill {
@@ -70,6 +73,21 @@ public final class VoLuongKhongSuSkill {
         double density = config.getDouble(TYPE, "particle-density", 1.1);
         float volume = (float) config.getDouble(TYPE, "sound-volume", 1.0);
 
+        // Khong cho phep mo cung luc voi Phuc Ma Ngu Tru Tu hoac Vo Luong Khong Su khac
+        final UUID domainToken = protection.tryAcquireDomain(caster, TYPE, (durationSeconds + 1L) * 1000L);
+        if (domainToken == null) {
+            ProtectionManager.ActiveDomain cur = protection.getActiveDomain();
+            String owner = cur != null ? cur.ownerName() : "người chơi khác";
+            String skillName = cur != null ? config.getSkillName(cur.skillType()) : "Lãnh Địa";
+            String timeLeft = cur != null ? String.valueOf(cur.remainingSeconds()) : "?";
+            caster.sendMessage(config.formatMessage("domain-active", Map.of(
+                    "skill", skillName,
+                    "owner", owner,
+                    "time", timeLeft
+            )));
+            return false;
+        }
+
         // Dang ky qua cau bat kha xam pham: khong ai co the pha block ben trong khi skill dang bat
         UUID shieldToken = unbreakable
                 ? protection.registerProtectedSphere(center, radius + 1.5, (durationSeconds + 1L) * 1000L)
@@ -77,7 +95,6 @@ public final class VoLuongKhongSuSkill {
 
         Map<Location, BlockData> localSnapshot = new HashMap<>();
         BlockData sculkData = Material.SCULK.createBlockData();
-        BlockData frameData = Material.REINFORCED_DEEPSLATE.createBlockData();
 
         int cx = center.getBlockX();
         int cy = center.getBlockY();
@@ -85,7 +102,7 @@ public final class VoLuongKhongSuSkill {
         double outerSq = radius * radius;
         double innerSq = (radius - 1.15) * (radius - 1.15);
 
-        // Xay dung vo QUA CAU (hinh qua bong) rong ben trong + mat san phang de chien dau
+        // Xay dung vo QUA CAU (hinh qua bong) rong ben trong + mat san phang 100% bang khoi SCULK
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 int horizSq = dx * dx + dz * dz;
@@ -96,11 +113,11 @@ public final class VoLuongKhongSuSkill {
                 if (floorY <= world.getMaxHeight() - 1) {
                     Location floorLoc = new Location(world, cx + dx, floorY, cz + dz);
                     if (protection.canModifyBlock(caster, floorLoc)) {
-                        saveAndSet(floorLoc, (horizSq >= innerSq) ? frameData : sculkData, localSnapshot, restoreBlocks);
+                        saveAndSet(floorLoc, sculkData, localSnapshot, restoreBlocks);
                     }
                 }
 
-                // Mai vom nua qua cau phia tren & phia duoi vien
+                // Mai vom nua qua cau rong bang 100% khoi SCULK
                 for (int dy = 0; dy <= radius; dy++) {
                     int distSq = horizSq + dy * dy;
                     if (distSq < innerSq || distSq > outerSq) continue;
@@ -111,18 +128,26 @@ public final class VoLuongKhongSuSkill {
                     Location shellLoc = new Location(world, cx + dx, y, cz + dz);
                     if (!protection.canModifyBlock(caster, shellLoc)) continue;
 
-                    boolean isBand = (dy == 0 || dx == 0 || dz == 0);
-                    saveAndSet(shellLoc, isBand ? frameData : sculkData, localSnapshot, restoreBlocks);
+                    saveAndSet(shellLoc, sculkData, localSnapshot, restoreBlocks);
                 }
             }
         }
 
+        // Ban than nhan Suc Manh II + Nhin Trong Bong Toi trong 1 phut (1200 ticks = 60 giay)
         caster.addPotionEffect(new PotionEffect(
                 PotionEffectType.STRENGTH,
-                durationSeconds * 20,
-                strengthLevel - 1,
+                1200,
+                Math.max(1, strengthLevel - 1),
                 false,
                 true,
+                true
+        ));
+        caster.addPotionEffect(new PotionEffect(
+                PotionEffectType.NIGHT_VISION,
+                1200,
+                0,
+                false,
+                false,
                 true
         ));
 
@@ -133,6 +158,7 @@ public final class VoLuongKhongSuSkill {
         int waveTicks = Math.max(10, (int) (waveIntervalSeconds * 20));
         Particle.DustOptions sculkDust = new Particle.DustOptions(Color.fromRGB(20, 184, 166), 1.45f);
         double maxKeepDist = Math.max(2.0, radius - 1.6);
+        Set<UUID> titledVictims = new HashSet<>();
 
         new BukkitRunnable() {
             int tick = 0;
@@ -155,13 +181,29 @@ public final class VoLuongKhongSuSkill {
                         living.teleport(pulled);
                     }
 
-                    living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 14, slownessAmp, false, false, false));
+                    // Qua tai nhan thuc: KHONG chem giet vat ly, ep mat toan bo phan xa va van dong
+                    living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 25, 255, false, false, false));
+                    living.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 35, 1, false, false, false));
+                    living.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 35, 1, false, false, false));
+                    living.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 45, 1, false, false, false));
+                    living.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 25, 255, false, false, false));
+                    living.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 25, 255, false, false, false));
+                    living.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 25, 128, false, false, false));
                     living.setVelocity(new Vector(0, Math.min(0, living.getVelocity().getY()), 0));
 
-                    if (isWave && protection.canDamageEntity(caster, living)) {
-                        living.damage(waveDamage, caster);
-                        world.spawnParticle(Particle.SCULK_SOUL, living.getLocation().add(0, 1.0, 0),
-                                Math.max(3, (int) (7 * density)), 0.35, 0.5, 0.35, 0.05);
+                    if (living instanceof Player victim) {
+                        if (titledVictims.add(victim.getUniqueId())) {
+                            victim.sendActionBar(config.formatRaw("&3&lVÔ LƯỢNG KHÔNG SỨ &8| &bQuá tải nhận thức vô hạn!"));
+                        } else if (isWave) {
+                            victim.sendActionBar(config.formatRaw("&b&oThông tin vô hạn lặp lại... bạn mất khả năng phản xạ & vận động!"));
+                        }
+                    }
+
+                    if (isWave) {
+                        world.spawnParticle(Particle.SCULK_SOUL, living.getLocation().add(0, 1.1, 0),
+                                Math.max(4, (int) (8 * density)), 0.4, 0.55, 0.4, 0.04);
+                        world.spawnParticle(Particle.REVERSE_PORTAL, living.getLocation().add(0, 1.4, 0),
+                                Math.max(4, (int) (7 * density)), 0.35, 0.35, 0.35, 0.05);
                     }
                 }
 
@@ -174,6 +216,7 @@ public final class VoLuongKhongSuSkill {
                 if (tick >= totalTicks) {
                     restoreSnapshot(localSnapshot);
                     protection.unregisterProtectedSphere(shieldToken);
+                    protection.releaseDomain(domainToken);
                     world.playSound(center, Sound.BLOCK_SCULK_BREAK, volume, 0.75f);
                     cancel();
                 }

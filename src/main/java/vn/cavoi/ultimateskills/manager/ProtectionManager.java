@@ -1,5 +1,6 @@
 package vn.cavoi.ultimateskills.manager;
 
+import vn.cavoi.ultimateskills.model.SkillType;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -12,17 +13,57 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Bao ve khu vuc spawn, WorldGuard, GriefPrevention
- * va he thong khien bat kha xam pham (khong ai pha duoc) khi ky nang dang kich hoat.
+ * Bao ve khu vuc spawn, WorldGuard, GriefPrevention,
+ * he thong khien bat kha xam pham (khong ai pha duoc) va khoa doc quyen Lanh Dia
+ * (khong cho phep Vo Luong Khong Su va Phuc Ma Ngu Tru Tu kich hoat cung luc).
  */
 public final class ProtectionManager {
     private record ActiveShield(Location center, double radiusSq, long expiresAt) {}
+    public record ActiveDomain(UUID token, SkillType skillType, UUID ownerId, String ownerName, long expiresAt) {
+        public long remainingSeconds() {
+            return Math.max(1L, (long) Math.ceil((expiresAt - System.currentTimeMillis()) / 1000.0));
+        }
+    }
 
     private final ConfigManager config;
     private final Map<UUID, ActiveShield> activeShields = new ConcurrentHashMap<>();
+    private volatile ActiveDomain activeDomain;
 
     public ProtectionManager(ConfigManager config) {
         this.config = config;
+    }
+
+    /**
+     * Chi cho phep 1 Lanh Dia (Vo Luong Khong Su hoac Phuc Ma Ngu Tru Tu) ton tai cung luc.
+     * Tra ve UUID token neu khoa thanh cong, hoac null neu dang co Lanh Dia khac hoat dong.
+     */
+    public synchronized UUID tryAcquireDomain(Player caster, SkillType type, long durationMillis) {
+        long now = System.currentTimeMillis();
+        if (activeDomain != null && activeDomain.expiresAt() > now) {
+            return null;
+        }
+        UUID token = UUID.randomUUID();
+        activeDomain = new ActiveDomain(token, type, caster.getUniqueId(), caster.getName(), now + durationMillis);
+        return token;
+    }
+
+    public ActiveDomain getActiveDomain() {
+        ActiveDomain cur = activeDomain;
+        if (cur != null && cur.expiresAt() <= System.currentTimeMillis()) {
+            activeDomain = null;
+            return null;
+        }
+        return cur;
+    }
+
+    public synchronized void releaseDomain(UUID token) {
+        if (token != null && activeDomain != null && token.equals(activeDomain.token())) {
+            activeDomain = null;
+        }
+    }
+
+    public synchronized void clearActiveDomain() {
+        activeDomain = null;
     }
 
     /**
@@ -44,6 +85,7 @@ public final class ProtectionManager {
 
     public void clearActiveShields() {
         activeShields.clear();
+        activeDomain = null;
     }
 
     public boolean isProtectedByActiveSkill(Location loc) {

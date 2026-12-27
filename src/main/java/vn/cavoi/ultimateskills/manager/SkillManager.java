@@ -2,8 +2,14 @@ package vn.cavoi.ultimateskills.manager;
 
 import vn.cavoi.ultimateskills.CaVoiUltimateSkills;
 import vn.cavoi.ultimateskills.model.SkillType;
+import vn.cavoi.ultimateskills.skills.HaoHoaSkill;
+import vn.cavoi.ultimateskills.skills.HoDenSkill;
 import vn.cavoi.ultimateskills.skills.PhucMaNguTruTuSkill;
+import vn.cavoi.ultimateskills.skills.SaMacThanThuSkill;
+import vn.cavoi.ultimateskills.skills.TeThien2Skill;
+import vn.cavoi.ultimateskills.skills.TeThienSkill;
 import vn.cavoi.ultimateskills.skills.ThienDaoGiangLamSkill;
+import vn.cavoi.ultimateskills.skills.ThienThachGioiSkill;
 import vn.cavoi.ultimateskills.skills.ThucTuSkill;
 import vn.cavoi.ultimateskills.skills.VanKiemQuyTongSkill;
 import vn.cavoi.ultimateskills.skills.VoLuongKhongSuSkill;
@@ -36,6 +42,12 @@ public final class SkillManager {
     private final ThucTuSkill thucTuSkill;
     private final VoLuongKhongSuSkill voLuongSkill;
     private final PhucMaNguTruTuSkill phucMaSkill;
+    private final TeThienSkill teThienSkill;
+    private final TeThien2Skill teThien2Skill;
+    private final ThienThachGioiSkill thienThachSkill;
+    private final HoDenSkill hoDenSkill;
+    private final SaMacThanThuSkill saMacSkill;
+    private final HaoHoaSkill haoHoaSkill;
 
     public SkillManager(
             CaVoiUltimateSkills plugin,
@@ -54,6 +66,12 @@ public final class SkillManager {
         this.thucTuSkill = new ThucTuSkill(plugin, config, protection);
         this.voLuongSkill = new VoLuongKhongSuSkill(plugin, config, protection);
         this.phucMaSkill = new PhucMaNguTruTuSkill(plugin, config, protection);
+        this.teThienSkill = new TeThienSkill(plugin, config, protection);
+        this.teThien2Skill = new TeThien2Skill(plugin, config, protection);
+        this.thienThachSkill = new ThienThachGioiSkill(plugin, config, protection);
+        this.hoDenSkill = new HoDenSkill(plugin, config, protection);
+        this.saMacSkill = new SaMacThanThuSkill(plugin, config, protection);
+        this.haoHoaSkill = new HaoHoaSkill(plugin, config, protection);
     }
 
     /**
@@ -203,6 +221,12 @@ public final class SkillManager {
             case THUC_TU -> thucTuSkill.cast(player, trackedDisplays);
             case VO_LUONG_KHONG_SU -> voLuongSkill.cast(player, trackedDisplays);
             case PHUC_MA_NGU_TRU_TU -> phucMaSkill.cast(player, trackedDisplays);
+            case TE_THIEN -> teThienSkill.cast(player, trackedDisplays);
+            case TE_THIEN_2 -> teThien2Skill.cast(player, trackedDisplays);
+            case THIEN_THACH_GIOI -> thienThachSkill.cast(player, trackedDisplays);
+            case HO_DEN -> hoDenSkill.cast(player, trackedDisplays);
+            case SA_MAC_THAN_THU -> saMacSkill.cast(player, trackedDisplays);
+            case HAO_HOA -> haoHoaSkill.cast(player, trackedDisplays);
         };
 
         if (success) {

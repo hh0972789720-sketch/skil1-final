@@ -72,7 +72,7 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
 
         // Cac lenh quan tri
         if (!sender.hasPermission("cavoi.admin")) {
-            sender.sendMessage(config.formatRaw("&cSai ten ky nang! Dung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|remove|gui>"));
+            sender.sendMessage(config.formatRaw("&cSai ten ky nang! Dung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|remove|gui>"));
             return true;
         }
 
@@ -94,7 +94,7 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
             }
             case "toggle" -> {
                 if (args.length < 2) {
-                    sender.sendMessage("Dung: /skill toggle <vankiem|thiendao|thuctu|voluong|phucma>");
+                    sender.sendMessage("Dung: /skill toggle <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo>");
                     return true;
                 }
                 SkillType type = SkillType.fromInput(args[1]);
@@ -108,7 +108,7 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             default -> {
-                sender.sendMessage(config.formatRaw("&eDung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|remove|gui|reload|toggle|resetcd>"));
+                sender.sendMessage(config.formatRaw("&eDung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|remove|gui|reload|toggle|resetcd>"));
                 return true;
             }
         }
