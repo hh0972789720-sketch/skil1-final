@@ -1,12 +1,13 @@
 # ======================================================
 #  Ca Voi Ultimate Skills - Cau hinh chi tiet 11 ky nang
-#  Gan vao bat ky vat pham nao bang lenh: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo>
+#  Gan vao bat ky vat pham nao bang lenh: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo> [1-5]
+#  Cap sao 1-5: 1*=1.00x | 2*=1.35x | 3*=1.75x | 4*=2.20x | 5*=2.80x sat thuong
 #  Kich hoat: Chuot phai voi vat pham da gan skill
 # ======================================================
 
 skills:
   van_kiem_quy_tong:
-    enabled: true
+    enabled: false
     command-alias: "vankiem"
     display-name: "Vạn Kiếm Quy Tông"
     permission: "cavoi.skill.vankiem"
@@ -44,11 +45,13 @@ skills:
     cooldown: 35
     damage: 24
     charge-seconds: 3
-    # Ban ra qua cau nang luong tim sieu nhanh (block/tick, 3.6 = ~72 block/giay)
+    # 24 khoi PURPLE_STAINED_GLASS + 8 khoi BUDDING_AMETHYST to dan roi moi ban ra (xoay tron)
+    glass-count: 24
+    budding-amethyst-count: 8
     beam-range: 30
     orb-speed: 3.6
     impact-size: 8
-    amethyst-count: 4
+    amethyst-count: 8
     knockback-strength: 1.8
     unbreakable-shield-radius: 10
     particle-density: 1.3

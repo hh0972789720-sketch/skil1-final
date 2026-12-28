@@ -19,8 +19,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Lenh chinh: /skill <ten skill>
- * - Gan skill vao bat ky vat pham nao dang cam tren tay chinh (tru tay trong).
+ * Lenh chinh: /skill <ten skill> [1-5]
+ * - Gan skill (1-5 sao, sao cang cao damage cang manh) vao bat ky vat pham nao dang cam tren tay chinh (tru tay trong).
  * - Chi dung chuot phai voi vat pham da gan skill de kich hoat.
  */
 public final class SkillCommand implements CommandExecutor, TabCompleter {
@@ -59,20 +59,33 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        // /skill <ten skill> -> gan ky nang vao bat ky vat pham nao dang cam tren tay
+        // /skill <ten skill> [1-5] -> gan ky nang vao bat ky vat pham nao dang cam tren tay
         SkillType directSkill = SkillType.fromInput(sub);
         if (directSkill != null) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("Chi nguoi choi moi co the dung /skill <ten skill> de gan vao vat pham!");
+                sender.sendMessage("Chi nguoi choi moi co the dung /skill <ten skill> [1-5] de gan vao vat pham!");
                 return true;
             }
-            skills.bindSkillToHeldWeapon(player, directSkill);
+            int stars = 1;
+            if (args.length >= 2) {
+                try {
+                    stars = Integer.parseInt(args[1]);
+                } catch (NumberFormatException ex) {
+                    sender.sendMessage(config.formatRaw("&cCấp sao không hợp lệ! Dùng: &f/skill " + directSkill.getCommandAlias() + " <1-5>"));
+                    return true;
+                }
+                if (stars < 1 || stars > 5) {
+                    sender.sendMessage(config.formatRaw("&cCấp sao chỉ từ &e1&c đến &e5&c! Dùng: &f/skill " + directSkill.getCommandAlias() + " <1-5>"));
+                    return true;
+                }
+            }
+            skills.bindSkillToHeldWeapon(player, directSkill, stars);
             return true;
         }
 
         // Cac lenh quan tri
         if (!sender.hasPermission("cavoi.admin")) {
-            sender.sendMessage(config.formatRaw("&cSai ten ky nang! Dung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|remove|gui>"));
+            sender.sendMessage(config.formatRaw("&cSai ten ky nang! Dung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo> [1-5]"));
             return true;
         }
 
@@ -108,7 +121,7 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             default -> {
-                sender.sendMessage(config.formatRaw("&eDung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|remove|gui|reload|toggle|resetcd>"));
+                sender.sendMessage(config.formatRaw("&eDung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo> [1-5] &7| remove | gui | reload | toggle | resetcd"));
                 return true;
             }
         }
@@ -130,12 +143,17 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
             }
             return suggestions;
         }
-        if (args.length == 2 && args[0].equalsIgnoreCase("toggle")) {
-            List<String> list = new ArrayList<>();
-            for (SkillType type : SkillType.values()) {
-                list.add(type.getCommandAlias());
+        if (args.length == 2) {
+            if (args[0].equalsIgnoreCase("toggle")) {
+                List<String> list = new ArrayList<>();
+                for (SkillType type : SkillType.values()) {
+                    list.add(type.getCommandAlias());
+                }
+                return list;
             }
-            return list;
+            if (SkillType.fromInput(args[0]) != null) {
+                return List.of("1", "2", "3", "4", "5");
+            }
         }
         return List.of();
     }

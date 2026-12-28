@@ -29,12 +29,15 @@ import java.util.Map;
 
 public final class SkillManager {
     private static final String LORE_MARKER = "[Cá Voi Skill]";
+    private static final String CARD_MARKER = "〚 CHỦ ĐỘNG 〛";
 
     private final CaVoiUltimateSkills plugin;
     private final ConfigManager config;
     private final CooldownManager cooldowns;
     private final ProtectionManager protection;
     private final NamespacedKey skillItemKey;
+    private final NamespacedKey skillStarKey;
+    private final NamespacedKey skillLoreLinesKey;
 
     private final List<Entity> trackedDisplays = new ArrayList<>();
     private final VanKiemQuyTongSkill vanKiemSkill;
@@ -60,6 +63,8 @@ public final class SkillManager {
         this.cooldowns = cooldowns;
         this.protection = protection;
         this.skillItemKey = new NamespacedKey(plugin, "cavoi_skill_id");
+        this.skillStarKey = new NamespacedKey(plugin, "cavoi_skill_star");
+        this.skillLoreLinesKey = new NamespacedKey(plugin, "cavoi_skill_lore_lines");
 
         this.vanKiemSkill = new VanKiemQuyTongSkill(plugin, config, protection);
         this.thienDaoSkill = new ThienDaoGiangLamSkill(plugin, config, protection);
@@ -74,11 +79,16 @@ public final class SkillManager {
         this.haoHoaSkill = new HaoHoaSkill(plugin, config, protection);
     }
 
+    public boolean bindSkillToHeldWeapon(Player player, SkillType type) {
+        return bindSkillToHeldWeapon(player, type, 1);
+    }
+
     /**
-     * Gan skill vao vat pham bat ky dang cam tren tay chinh (mac dinh cho phep TAT CA vat pham, tru tay trong).
+     * Gan skill (1-5 sao) vao vat pham bat ky dang cam tren tay chinh (mac dinh cho phep TAT CA vat pham, tru tay trong).
      * Neu admin bat binding.require-weapon-in-hand: true thi se chi cho phep vu khi.
      */
-    public boolean bindSkillToHeldWeapon(Player player, SkillType type) {
+    public boolean bindSkillToHeldWeapon(Player player, SkillType type, int stars) {
+        int clampedStars = config.clampStars(stars);
         String name = config.getSkillName(type);
         if (!config.isSkillEnabled(type)) {
             player.sendMessage(config.formatMessage("skill-disabled", Map.of("skill", name)));
@@ -114,21 +124,24 @@ public final class SkillManager {
             return false;
         }
 
-        // Luu ID ky nang vao PersistentDataContainer cua vat pham
-        meta.getPersistentDataContainer().set(skillItemKey, PersistentDataType.STRING, type.getConfigKey());
-
-        // Giu nguyen lore goc cua vat pham va xoa dong skill cu (neu co) truoc khi them moi
+        // Giu nguyen lore goc cua vat pham va xoa card skill cu (neu co) truoc khi them moi
         List<Component> newLore = stripSkillLore(meta.lore());
-        double cd = config.getDouble(type, "cooldown", 30.0);
-        newLore.add(config.formatRaw("&8&m────────────────────&r &8" + LORE_MARKER));
-        newLore.add(config.formatRaw("&3Kỹ năng: &b&l" + name));
-        newLore.add(config.formatRaw("&7Cooldown: &f" + cd + "s &8| &eChuột phải để kích hoạt"));
+        List<String> cardLines = config.buildSkillLoreCardRaw(type, clampedStars);
+
+        // Luu ID ky nang, cap sao (1-5) va so dong lore card vao PersistentDataContainer
+        meta.getPersistentDataContainer().set(skillItemKey, PersistentDataType.STRING, type.getConfigKey());
+        meta.getPersistentDataContainer().set(skillStarKey, PersistentDataType.INTEGER, clampedStars);
+        meta.getPersistentDataContainer().set(skillLoreLinesKey, PersistentDataType.INTEGER, cardLines.size());
+
+        for (String line : cardLines) {
+            newLore.add(config.formatCardLine(line));
+        }
         meta.lore(newLore);
 
         held.setItemMeta(meta);
         player.getInventory().setItemInMainHand(held);
         player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.0f, 1.25f);
-        player.sendMessage(config.formatMessage("bound-success", Map.of("skill", name)));
+        player.sendMessage(config.formatMessage("bound-success", Map.of("skill", name + " (" + clampedStars + "★)")));
         return true;
     }
 
@@ -144,6 +157,8 @@ public final class SkillManager {
             return false;
         }
         meta.getPersistentDataContainer().remove(skillItemKey);
+        meta.getPersistentDataContainer().remove(skillStarKey);
+        meta.getPersistentDataContainer().remove(skillLoreLinesKey);
         meta.lore(stripSkillLore(meta.lore()));
         held.setItemMeta(meta);
         player.getInventory().setItemInMainHand(held);
@@ -158,17 +173,37 @@ public final class SkillManager {
             return clean;
         }
         PlainTextComponentSerializer plain = PlainTextComponentSerializer.plainText();
-        boolean skipping = false;
+        boolean skippingLegacy = false;
+        boolean skippingCard = false;
+        int cardSkipLeft = 0;
         for (Component line : existingLore) {
             String text = plain.serialize(line);
             if (text.contains(LORE_MARKER)) {
-                skipping = true;
+                skippingLegacy = true;
+                skippingCard = false;
                 continue;
             }
-            if (skipping && (text.startsWith("Kỹ năng:") || text.startsWith("Cooldown:"))) {
+            if (skippingLegacy && (text.startsWith("Kỹ năng:") || text.startsWith("Cooldown:"))) {
                 continue;
             }
-            skipping = false;
+            skippingLegacy = false;
+
+            if (text.contains(CARD_MARKER)) {
+                skippingCard = true;
+                cardSkipLeft = 4;
+                continue;
+            }
+            if (skippingCard && cardSkipLeft > 0) {
+                if (text.startsWith("◈") || text.startsWith("---") || text.startsWith("▸")) {
+                    cardSkipLeft--;
+                    continue;
+                }
+                skippingCard = false;
+                cardSkipLeft = 0;
+            } else if (skippingCard) {
+                skippingCard = false;
+            }
+
             clean.add(line);
         }
         return clean;
@@ -190,6 +225,11 @@ public final class SkillManager {
     }
 
     public boolean tryCastBoundSkill(Player player, SkillType type) {
+        return tryCastBoundSkill(player, type, 1);
+    }
+
+    public boolean tryCastBoundSkill(Player player, SkillType type, int stars) {
+        int clampedStars = config.clampStars(stars);
         String name = config.getSkillName(type);
         if (!config.isSkillEnabled(type)) {
             player.sendMessage(config.formatMessage("skill-disabled", Map.of("skill", name)));
@@ -215,6 +255,9 @@ public final class SkillManager {
             return false;
         }
 
+        // Luu cap sao dang kich hoat cho nguoi choi truoc khi goi cast (skill tu doc 1 lan thanh bien final)
+        config.setActiveCastStars(player.getUniqueId(), clampedStars);
+
         boolean success = switch (type) {
             case VAN_KIEM_QUY_TONG -> vanKiemSkill.cast(player, trackedDisplays);
             case THIEN_DAO_GIANG_LAM -> thienDaoSkill.cast(player, trackedDisplays);
@@ -232,7 +275,7 @@ public final class SkillManager {
         if (success) {
             double cd = config.getDouble(type, "cooldown", 30.0);
             cooldowns.setCooldown(player.getUniqueId(), type, cd);
-            player.sendMessage(config.formatMessage("skill-cast", Map.of("skill", name)));
+            player.sendMessage(config.formatMessage("skill-cast", Map.of("skill", name + " (" + clampedStars + "★)")));
         }
         return success;
     }
@@ -243,6 +286,14 @@ public final class SkillManager {
         }
         String key = item.getItemMeta().getPersistentDataContainer().get(skillItemKey, PersistentDataType.STRING);
         return key == null ? null : SkillType.fromInput(key);
+    }
+
+    public int getStarsFromItem(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+            return 1;
+        }
+        Integer stars = item.getItemMeta().getPersistentDataContainer().get(skillStarKey, PersistentDataType.INTEGER);
+        return stars == null ? 1 : config.clampStars(stars);
     }
 
     public void cleanupAll() {

@@ -54,7 +54,8 @@ public final class VanKiemQuyTongSkill {
         double orbitRadius = config.getDouble(TYPE, "orbit-radius", 3.2);
         double hoverSeconds = config.getDouble(TYPE, "hover-seconds", 1.15);
         double speed = config.getDouble(TYPE, "projectile-speed", 28.0);
-        double damagePerSword = config.getDouble(TYPE, "damage-per-sword", 3.5);
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        double damagePerSword = config.getDouble(TYPE, "damage-per-sword", 3.5) * starMult;
         double density = config.getDouble(TYPE, "particle-density", 1.0);
         float volume = (float) config.getDouble(TYPE, "sound-volume", 1.0);
         Material swordMat = config.getMaterial(TYPE, "display-sword-material", Material.DIAMOND_SWORD);

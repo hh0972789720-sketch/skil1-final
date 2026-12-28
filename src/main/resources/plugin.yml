@@ -3,16 +3,16 @@ version: '1.0.0'
 main: vn.cavoi.ultimateskills.CaVoiUltimateSkills
 api-version: '1.21'
 authors: [CaVoiMC]
-description: He thong 11 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan skill vao bat ky vat pham nao bang lenh /skill <ten skill> va chuot phai de kich hoat.
+description: He thong 11 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan skill (1-5 sao) vao bat ky vat pham nao bang lenh /skill <ten skill> [1-5] va chuot phai de kich hoat.
 softdepend:
   - WorldGuard
   - GriefPrevention
 
 commands:
   skill:
-    description: Gan ky nang vao vat pham dang cam tren tay hoac mo GUI
+    description: Gan ky nang (1-5 sao) vao vat pham dang cam tren tay hoac mo GUI
     aliases: [cavoi, skills, cvskill]
-    usage: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|remove|gui|reload|toggle|resetcd>
+    usage: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo> [1-5] | remove | gui | reload | toggle | resetcd
     permission: cavoi.use
 
 permissions:

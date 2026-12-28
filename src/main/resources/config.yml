@@ -1,7 +1,8 @@
 # ======================================================
 #  CaVoiUltimateSkills - Cau hinh chung
 #  Server: Paper 1.21.11 | Java: 21
-#  Co che: Cam bat ky vat pham nao tren tay dung lenh /skill <ten skill>
+#  Co che: Cam bat ky vat pham nao tren tay dung lenh /skill <ten skill> [1-5]
+#          (1-5 sao: 1.0x / 1.35x / 1.75x / 2.2x / 2.8x sat thuong)
 #          Sau do dung chuot phai de kich hoat ky nang
 # ======================================================
 

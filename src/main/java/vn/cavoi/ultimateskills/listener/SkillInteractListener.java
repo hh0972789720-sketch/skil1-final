@@ -64,9 +64,10 @@ public final class SkillInteractListener implements Listener {
         if (boundSkill == null) {
             return;
         }
+        int boundStars = skills.getStarsFromItem(handItem);
 
         event.setCancelled(true);
-        skills.tryCastBoundSkill(player, boundSkill);
+        skills.tryCastBoundSkill(player, boundSkill, boundStars);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

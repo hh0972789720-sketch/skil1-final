@@ -56,7 +56,8 @@ public final class TeThien2Skill {
         final World world = caster.getWorld();
         final double targetRange = config.getDouble(TYPE, "target-range", 32.0);
         final double damageRadius = config.getDouble(TYPE, "damage-radius", 6.5);
-        final double damage = config.getDouble(TYPE, "damage", 25.0);
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        final double damage = config.getDouble(TYPE, "damage", 25.0) * starMult;
         final double growSeconds = Math.max(0.6, config.getDouble(TYPE, "grow-seconds", 1.6));
         final double fallSpeed = Math.max(12.0, config.getDouble(TYPE, "fall-speed", 46.0));
         final float staffScale = (float) Math.max(0.5, config.getDouble(TYPE, "staff-scale", 1.0));
@@ -134,7 +135,9 @@ public final class TeThien2Skill {
         final int growTicks = Math.max(12, (int) Math.round(growSeconds * 20.0));
         final int holdTicks = 6; // Dung 0.3s trang thai hoan chinh truoc khi do
         final int fallTicks = Math.max(6, (int) Math.round(22.0 / (fallSpeed / 20.0)));
-        final int lingerTicks = 52;
+        final int holdAfterImpactTicks = 24; // Giu gay nam tren muc tieu ~1.2 giay
+        final int shrinkTicks = 34;          // Sau do nho dan ~1.7 giay roi moi bien mat
+        final int lingerTicks = holdAfterImpactTicks + shrinkTicks;
         final double staffLength = 22.0 * staffScale;
 
         final List<BlockDisplay> debrisList = new ArrayList<>();
@@ -284,6 +287,44 @@ public final class TeThien2Skill {
                         v.setY(Math.abs(v.getY()) * 0.34);
                     }
                     d.teleport(next);
+                    if (afterImpactTicks > holdAfterImpactTicks) {
+                        float sp = Math.min(1f, (float) (afterImpactTicks - holdAfterImpactTicks) / shrinkTicks);
+                        float ds = Math.max(0.02f, 0.5f * (1f - sp));
+                        Transformation curT = d.getTransformation();
+                        d.setInterpolationDuration(1);
+                        d.setTransformation(new Transformation(
+                                new Vector3f(-ds / 2f, -ds / 2f, -ds / 2f),
+                                curT.getLeftRotation(),
+                                new Vector3f(ds, ds, ds),
+                                curT.getRightRotation()
+                        ));
+                    }
+                }
+
+                // Gay Te Thien 2 KHONG bien mat dot ngot -> nho dan roi moi tan bien
+                if (afterImpactTicks > holdAfterImpactTicks) {
+                    float sp = Math.min(1f, (float) (afterImpactTicks - holdAfterImpactTicks) / shrinkTicks);
+                    float shrinkFactor = Math.max(0.02f, 1.0f - (sp * sp));
+                    float curScale = staffScale * shrinkFactor;
+                    double fullSlide = Math.max(0.0, horizDist - (staffLength - 1.2));
+                    Location restPivot = baseOrigin.clone()
+                            .add(toTarget.clone().multiply(fullSlide))
+                            .add(0, 0.45 * staffScale * shrinkFactor, 0);
+                    Quaternionf restRot = new Quaternionf().rotateAxis((float) (Math.PI / 2.0 - 0.02), hingeAxis);
+                    updateStaffPose(world, restPivot, staffBlocks, curScale, restRot);
+                    if (afterImpactTicks % 3 == 0) {
+                        world.spawnParticle(
+                                Particle.DUST,
+                                lockedTargetLoc.clone().add(0, 0.5, 0),
+                                6,
+                                1.2 * shrinkFactor + 0.15,
+                                0.35,
+                                1.2 * shrinkFactor + 0.15,
+                                0,
+                                new Particle.DustOptions(Color.fromRGB(250, 204, 21), 1.4f)
+                        );
+                        world.spawnParticle(Particle.END_ROD, lockedTargetLoc.clone().add(0, 0.4, 0), 3, 0.6 * shrinkFactor + 0.1, 0.25, 0.6 * shrinkFactor + 0.1, 0.02);
+                    }
                 }
 
                 if (afterImpactTicks >= lingerTicks) {

@@ -49,22 +49,27 @@ public final class SkillGuiManager {
             double cd = config.getDouble(type, "cooldown", 30.0);
             double remaining = cooldowns.getRemainingSeconds(player.getUniqueId(), type);
 
+            List<String> card = config.buildSkillLoreCardRaw(type, 1);
+            String titleLine = card.get(0);
             List<String> lore = new ArrayList<>();
-            lore.add("&7Trang thai: " + (enabled ? "&aDang bat" : "&cDang tat"));
-            lore.add("&7Lenh gan: &b/skill " + type.getCommandAlias());
-            lore.add("&7Cooldown mac dinh: &f" + cd + "s");
-            lore.add("&7Hoi chieu hien tai: " + (remaining > 0 ? "&e" + remaining + "s" : "&aSan sang"));
+            for (int l = 1; l < card.size(); l++) {
+                lore.add(card.get(l));
+            }
             lore.add("");
-            lore.add("&eClick trai: &fGan vao vat pham dang cam tren tay");
-            lore.add("&7(Gan duoc moi vat pham · Chuot phai de dung)");
+            lore.add("&7Trạng thái: " + (enabled ? "&aĐang bật" : "&cĐang tắt") + " &8| &7Hồi chiêu: &f" + cd + "s");
+            if (remaining > 0) {
+                lore.add("&7Đang hồi: &e" + remaining + "s");
+            }
+            lore.add("&7Lệnh gắn 1-5★: &b/skill " + type.getCommandAlias() + " <1-5>");
+            lore.add("&eClick trái: &fGắn 1★ vào vật phẩm đang cầm");
             if (player.hasPermission("cavoi.admin")) {
-                lore.add("&6Shift + Click: &fBat / Tat ky nang");
+                lore.add("&6Shift + Click: &fBật / Tắt kỹ năng");
             }
 
-            inv.setItem(SKILL_SLOTS[i], createItem(type.getDefaultIcon(), "&b&l" + config.getSkillName(type), lore));
+            inv.setItem(SKILL_SLOTS[i], createItem(type.getDefaultIcon(), titleLine, lore));
         }
 
-        inv.setItem(22, createItem(Material.BARRIER, "&cDong menu", List.of("&7Click de dong GUI")));
+        inv.setItem(22, createItem(Material.BARRIER, "&cĐóng menu", List.of("&7Click để đóng GUI")));
         player.openInventory(inv);
     }
 
@@ -96,7 +101,7 @@ public final class SkillGuiManager {
             } else {
                 // Chi gan vao vat pham dang cam tren tay, khong tu dong cast trong GUI
                 player.closeInventory();
-                skills.bindSkillToHeldWeapon(player, type);
+                skills.bindSkillToHeldWeapon(player, type, 1);
             }
             return;
         }
@@ -106,10 +111,10 @@ public final class SkillGuiManager {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(config.formatRaw(name));
+            meta.displayName(config.formatCardLine(name));
             List<Component> lore = new ArrayList<>();
             for (String line : loreLines) {
-                lore.add(config.formatRaw(line));
+                lore.add(config.formatCardLine(line));
             }
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);

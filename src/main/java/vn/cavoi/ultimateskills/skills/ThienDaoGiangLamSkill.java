@@ -49,7 +49,8 @@ public final class ThienDaoGiangLamSkill {
     public boolean cast(Player caster, List<Entity> trackedDisplays) {
         double maxRange = config.getDouble(TYPE, "max-range", 30.0);
         double damageRadius = config.getDouble(TYPE, "damage-radius", 5.0);
-        double damage = config.getDouble(TYPE, "damage", 18.0);
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        double damage = config.getDouble(TYPE, "damage", 18.0) * starMult;
         float scale = (float) config.getDouble(TYPE, "sword-scale", 7.5);
         double spawnHeight = config.getDouble(TYPE, "spawn-height", 22.0);
         double fallSpeed = config.getDouble(TYPE, "fall-speed", 38.0);

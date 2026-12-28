@@ -51,7 +51,8 @@ public final class HoDenSkill {
         final double targetRange = config.getDouble(TYPE, "target-range", 26.0);
         final double pullRadius = Math.max(4.0, config.getDouble(TYPE, "pull-radius", 10.0));
         final double damageRadius = Math.max(3.0, config.getDouble(TYPE, "damage-radius", 9.0));
-        final double damage = config.getDouble(TYPE, "damage", 34.0);
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        final double damage = config.getDouble(TYPE, "damage", 34.0) * starMult;
         final double durationSeconds = Math.max(2.0, config.getDouble(TYPE, "duration-seconds", 5.0));
         final double pullStrength = Math.max(0.15, config.getDouble(TYPE, "pull-strength", 0.78));
         final float obsidianScale = (float) Math.max(1.0, config.getDouble(TYPE, "obsidian-scale", 2.2));
@@ -153,7 +154,7 @@ public final class HoDenSkill {
                         target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 24, 2, false, false));
 
                         if (tick % 10 == 0 && dist <= Math.max(4.5, glassCur * 1.4)) {
-                            target.damage(2.0, caster);
+                            target.damage(2.0 * starMult, caster);
                         }
                     }
 

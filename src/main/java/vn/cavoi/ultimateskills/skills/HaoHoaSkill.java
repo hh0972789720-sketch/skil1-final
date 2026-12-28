@@ -77,10 +77,11 @@ public final class HaoHoaSkill {
     public boolean cast(Player caster, List<Entity> trackedDisplays) {
         final World world = caster.getWorld();
         final double throwRange = Math.max(6.0, config.getDouble(TYPE, "throw-range", 18.0));
-        final double throwDamage = Math.max(0.0, config.getDouble(TYPE, "damage", 10.0));
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        final double throwDamage = Math.max(0.0, config.getDouble(TYPE, "damage", 10.0) * starMult);
         final double flowerRadius = Math.max(2.0, config.getDouble(TYPE, "flower-radius", 3.8));
         final double flowerDurationSeconds = Math.max(2.5, config.getDouble(TYPE, "flower-duration-seconds", 6.0));
-        final double slashDamage = Math.max(0.0, config.getDouble(TYPE, "slash-damage", 12.0));
+        final double slashDamage = Math.max(0.0, config.getDouble(TYPE, "slash-damage", 12.0) * starMult);
         final double stunSeconds = Math.max(0.3, config.getDouble(TYPE, "stun-seconds", 1.2));
         final double healPerFlower = Math.max(0.0, config.getDouble(TYPE, "heal-per-flower", 2.0));
         final double density = config.getDouble(TYPE, "particle-density", 1.25);

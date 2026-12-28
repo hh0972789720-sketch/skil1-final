@@ -30,16 +30,20 @@ import java.util.UUID;
 /**
  * 3. Thuc Tu:
  * - Redstone & Lapis xuat hien sau nguoi choi va tien lai gan nhau.
- * - 4 khoi thach anh tim tu nang luong phia truoc, kinh tim bao quanh.
- * - Sau 3 giay ban ra QUA CAU NANG LUONG TIM (khong phai tia sang) bay xa 30 block (vung tac dong 8x8 block).
+ * - Phia truoc gom CHINH XAC 24 khoi PURPLE_STAINED_GLASS (vo cau ngoai) + 8 khoi BUDDING_AMETHYST (loi trong).
+ * - Khi su dung, cum 32 khoi bat dau nho truoc mat va TO DAN len den kich thuoc toi da roi MOI BAN RA thanh qua cau nang luong tim.
  * - Khong ai co the pha block khi ky nang dang kich hoat.
  */
 public final class ThucTuSkill {
     private static final SkillType TYPE = SkillType.THUC_TU;
+    private static final int GLASS_BLOCK_COUNT = 24;
+    private static final int BUDDING_AMETHYST_COUNT = 8;
 
     private final CaVoiUltimateSkills plugin;
     private final ConfigManager config;
     private final ProtectionManager protection;
+
+    private record OrbPart(BlockDisplay display, Vector3f unitOffset, float baseScale, boolean isAmethyst) {}
 
     public ThucTuSkill(CaVoiUltimateSkills plugin, ConfigManager config, ProtectionManager protection) {
         this.plugin = plugin;
@@ -49,12 +53,12 @@ public final class ThucTuSkill {
 
     public boolean cast(Player caster, List<Entity> trackedDisplays) {
         World world = caster.getWorld();
-        double chargeSeconds = config.getDouble(TYPE, "charge-seconds", 3.0);
-        double orbRange = config.getDouble(TYPE, "beam-range", 30.0);
+        double chargeSeconds = Math.max(1.0, config.getDouble(TYPE, "charge-seconds", 3.0));
+        double orbRange = Math.max(8.0, config.getDouble(TYPE, "beam-range", 30.0));
         double orbSpeed = Math.max(0.5, config.getDouble(TYPE, "orb-speed", 3.6));
-        double impactSize = config.getDouble(TYPE, "impact-size", 8.0);
-        int amethystCount = Math.max(4, config.getInt(TYPE, "amethyst-count", 4));
-        double damage = config.getDouble(TYPE, "damage", 24.0);
+        double impactSize = Math.max(4.0, config.getDouble(TYPE, "impact-size", 8.0));
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        double damage = config.getDouble(TYPE, "damage", 24.0) * starMult;
         double knockback = config.getDouble(TYPE, "knockback-strength", 1.8);
         double density = config.getDouble(TYPE, "particle-density", 1.3);
         float volume = (float) config.getDouble(TYPE, "sound-volume", 1.0);
@@ -70,30 +74,24 @@ public final class ThucTuSkill {
                 shieldDurationMs
         );
 
-        List<BlockDisplay> displays = new ArrayList<>();
+        List<BlockDisplay> allDisplays = new ArrayList<>(GLASS_BLOCK_COUNT + BUDDING_AMETHYST_COUNT + 2);
+        BlockDisplay redstoneDisplay = spawnBlockDisplay(world, caster.getLocation(), Material.REDSTONE_BLOCK, 0.85f, false);
+        BlockDisplay lapisDisplay = spawnBlockDisplay(world, caster.getLocation(), Material.LAPIS_BLOCK, 0.85f, false);
+        allDisplays.add(redstoneDisplay);
+        allDisplays.add(lapisDisplay);
 
-        BlockDisplay redstoneDisplay = spawnBlockDisplay(world, caster.getLocation(), Material.REDSTONE_BLOCK, 0.85f);
-        BlockDisplay lapisDisplay = spawnBlockDisplay(world, caster.getLocation(), Material.LAPIS_BLOCK, 0.85f);
-        BlockDisplay purpleGlassOuter = spawnBlockDisplay(world, caster.getLocation(), Material.PURPLE_STAINED_GLASS, 1.95f);
-        BlockDisplay magentaGlassInner = spawnBlockDisplay(world, caster.getLocation(), Material.MAGENTA_STAINED_GLASS, 1.45f);
-        displays.add(redstoneDisplay);
-        displays.add(lapisDisplay);
-        displays.add(purpleGlassOuter);
-        displays.add(magentaGlassInner);
+        // Tao cum 24 khoi kinh mau tim (vo cau Fibonacci) + 8 khoi nu thach anh tim (loi lap phuong 8 dinh ben trong)
+        List<OrbPart> orbParts = buildFrontOrbCluster(world, caster.getLocation(), allDisplays);
+        trackedDisplays.addAll(allDisplays);
 
-        List<BlockDisplay> amethystDisplays = new ArrayList<>(amethystCount);
-        for (int i = 0; i < amethystCount; i++) {
-            BlockDisplay amethyst = spawnBlockDisplay(world, caster.getLocation(), Material.AMETHYST_BLOCK, 0.55f);
-            amethystDisplays.add(amethyst);
-            displays.add(amethyst);
-        }
-        trackedDisplays.addAll(displays);
-
-        int chargeTicks = Math.max(10, (int) Math.round(chargeSeconds * 20.0));
+        int chargeTicks = Math.max(12, (int) Math.round(chargeSeconds * 20.0));
         Particle.DustOptions redDust = new Particle.DustOptions(Color.fromRGB(239, 68, 68), 1.3f);
         Particle.DustOptions blueDust = new Particle.DustOptions(Color.fromRGB(59, 130, 246), 1.3f);
         Particle.DustOptions purpleDust = new Particle.DustOptions(Color.fromRGB(168, 85, 247), 1.9f);
         Particle.DustOptions coreDust = new Particle.DustOptions(Color.fromRGB(245, 208, 254), 2.1f);
+
+        // Kich thuoc toi da khi qua cau da tu du luc truoc khi ban
+        final float maxOrbRadius = (float) Math.max(1.8, Math.min(3.2, impactSize * 0.28));
 
         world.playSound(caster.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, volume, 1.25f);
 
@@ -118,6 +116,7 @@ public final class ThucTuSkill {
                 try {
                     tick++;
                     double progress = Math.min(1.0, (double) tick / chargeTicks);
+                    double eased = 1.0 - Math.pow(1.0 - progress, 1.65);
 
                     Location eye = caster.getEyeLocation();
                     Vector forward = safeNormalize(eye.getDirection(), lastForward);
@@ -126,7 +125,6 @@ public final class ThucTuSkill {
                     // Tinh vector right an toan TRUOC khi normalize (tranh NaN khi nhin thang len/xuong)
                     Vector rightRaw = forward.clone().crossProduct(new Vector(0, 1, 0));
                     Vector right = rightRaw.lengthSquared() < 1e-4 ? new Vector(1, 0, 0) : rightRaw.normalize();
-                    Vector up = safeNormalize(right.clone().crossProduct(forward), new Vector(0, 1, 0));
 
                     Location backCenter = eye.clone().add(forward.clone().multiply(-1.7)).add(0, -0.15, 0);
                     double lateralOffset = (1.0 - progress) * 2.1;
@@ -138,74 +136,48 @@ public final class ThucTuSkill {
                     world.spawnParticle(Particle.DUST, redLoc, 2, 0.15, 0.15, 0.15, redDust);
                     world.spawnParticle(Particle.DUST, lapisLoc, 2, 0.15, 0.15, 0.15, blueDust);
 
-                    Location frontCore = eye.clone().add(forward.clone().multiply(2.4));
-                    float shellScale = (float) (1.2 + progress * 1.35);
-                    if (purpleGlassOuter.isValid()) {
-                        purpleGlassOuter.setTransformation(new Transformation(
-                                new Vector3f(-shellScale / 2f, -shellScale / 2f, -shellScale / 2f),
-                                new AxisAngle4f((float) (tick * 0.12), 0.707f, 0.707f, 0f),
-                                new Vector3f(shellScale, shellScale, shellScale),
-                                new AxisAngle4f(0f, 0f, 1f, 0f)
-                        ));
-                        safeTeleport(purpleGlassOuter, frontCore);
-                    }
+                    // Cum 2x2x2 nu thach anh tim (8 khoi) + 6 mat 2x2 kinh tim (24 khoi) = 32 khoi sat khit nhau
+                    // Bat dau nho (0.18), TO DAN den 1.0 roi MOI ban ra!
+                    float growthFactor = (float) (0.18 + eased * 0.82);
+                    double frontDist = 2.1 + eased * 1.15;
+                    Location frontCore = eye.clone().add(forward.clone().multiply(frontDist));
+                    float spinAngle = (float) (tick * 0.22);
 
-                    float innerScale = shellScale * 0.76f;
-                    if (magentaGlassInner.isValid()) {
-                        magentaGlassInner.setTransformation(new Transformation(
-                                new Vector3f(-innerScale / 2f, -innerScale / 2f, -innerScale / 2f),
-                                new AxisAngle4f((float) (-tick * 0.18), 0f, 0.707f, 0.707f),
-                                new Vector3f(innerScale, innerScale, innerScale),
-                                new AxisAngle4f(0f, 0f, 1f, 0f)
-                        ));
-                        safeTeleport(magentaGlassInner, frontCore);
-                    }
+                    updateOrbCluster(orbParts, frontCore, maxOrbRadius * 0.42f * growthFactor, forward, spinAngle);
 
-                    double orbitR = 1.65 - progress * 0.9;
-                    for (int i = 0; i < amethystDisplays.size(); i++) {
-                        double angle = (Math.PI * 2.0 * i) / amethystDisplays.size() + tick * 0.22;
-                        Location aLoc = frontCore.clone()
-                                .add(right.clone().multiply(Math.cos(angle) * orbitR))
-                                .add(up.clone().multiply(Math.sin(angle) * orbitR));
-                        safeTeleport(amethystDisplays.get(i), aLoc);
-                        if (tick % 2 == 0) {
-                            world.spawnParticle(Particle.DUST, aLoc, 1, 0.1, 0.1, 0.1, purpleDust);
-                        }
+                    if (tick % 2 == 0) {
+                        spawnParticleSphere(
+                                world,
+                                frontCore,
+                                maxOrbRadius * growthFactor * 1.12,
+                                Math.max(8, (int) (10 * density)),
+                                purpleDust,
+                                coreDust
+                        );
                     }
 
                     if (tick % 4 == 0) {
-                        double remain = Math.max(0.0, (chargeTicks - tick) / 20.0);
-                        caster.sendActionBar(config.formatRaw(String.format("&d&lThức Tử &7đang tụ lực... &e%.1fs", remain)));
+                        int pct = (int) Math.round(eased * 100.0);
+                        caster.sendActionBar(config.formatRaw(String.format("&d&lThức Tử &7phóng đại &f24 kính tím + 8 nụ thạch anh &e(%d%%)", pct)));
                     }
 
                     if (tick % 10 == 0) {
-                        world.playSound(frontCore, Sound.BLOCK_AMETHYST_BLOCK_CHIME, volume, 0.7f + (float) progress * 0.9f);
+                        world.playSound(frontCore, Sound.BLOCK_AMETHYST_BLOCK_CHIME, volume, 0.68f + (float) eased * 0.95f);
                     }
 
+                    // Chi khi LON DEN MUC NHAT DINH (tick >= chargeTicks) moi ban ra!
                     if (tick >= chargeTicks) {
-                        // Khoa one-shot va huy task tu luc TRUOC khi goi launchEnergyOrb (tranh treo/lap vo han neu co loi)
                         launched = true;
                         cancel();
 
                         removeDisplay(redstoneDisplay);
                         removeDisplay(lapisDisplay);
-                        for (BlockDisplay am : amethystDisplays) {
-                            removeDisplay(am);
-                        }
 
-                        // Neu 1 trong 2 khoi vo kinh bi plugin khac xoa mat, spawn lai de dam bao LUON ban duoc
-                        BlockDisplay outer = purpleGlassOuter.isValid()
-                                ? purpleGlassOuter
-                                : spawnBlockDisplay(world, frontCore, Material.PURPLE_STAINED_GLASS, 1.95f);
-                        BlockDisplay inner = magentaGlassInner.isValid()
-                                ? magentaGlassInner
-                                : spawnBlockDisplay(world, frontCore, Material.MAGENTA_STAINED_GLASS, 1.45f);
-                        if (!trackedDisplays.contains(outer)) trackedDisplays.add(outer);
-                        if (!trackedDisplays.contains(inner)) trackedDisplays.add(inner);
+                        // Dam bao van du cum 24 kinh tim + 8 nu thach anh tim neu co plugin khac don mat entity
+                        List<OrbPart> aliveParts = ensureClusterAlive(world, frontCore, orbParts, trackedDisplays);
 
-                        caster.sendActionBar(config.formatRaw("&5&lTHỨC TỬ! &dPhóng quả cầu năng lượng!"));
+                        caster.sendActionBar(config.formatRaw("&5&lTHỨC TỬ! &dPhóng quả cầu 24 kính tím + 8 nụ thạch anh!"));
 
-                        // Phong qua cau nang luong tim bay ve phia truoc (tu mat nguoi choi -> tam xa)
                         launchEnergyOrb(
                                 world,
                                 caster,
@@ -215,14 +187,14 @@ public final class ThucTuSkill {
                                 orbRange,
                                 orbSpeed,
                                 impactSize,
+                                maxOrbRadius,
                                 damage,
                                 knockback,
                                 density,
                                 volume,
                                 purpleDust,
                                 coreDust,
-                                outer,
-                                inner,
+                                aliveParts,
                                 shieldToken,
                                 trackedDisplays
                         );
@@ -236,7 +208,8 @@ public final class ThucTuSkill {
             }
 
             private void safeTeleport(BlockDisplay bd, Location loc) {
-                if (bd != null && bd.isValid() && loc.getWorld() != null && Double.isFinite(loc.getX()) && Double.isFinite(loc.getY()) && Double.isFinite(loc.getZ())) {
+                if (bd != null && bd.isValid() && loc.getWorld() != null
+                        && Double.isFinite(loc.getX()) && Double.isFinite(loc.getY()) && Double.isFinite(loc.getZ())) {
                     bd.teleport(loc);
                 }
             }
@@ -250,13 +223,110 @@ public final class ThucTuSkill {
 
             private void cleanupAll() {
                 protection.unregisterProtectedSphere(shieldToken);
-                for (BlockDisplay bd : displays) {
+                for (BlockDisplay bd : allDisplays) {
                     removeDisplay(bd);
                 }
             }
         }.runTaskTimer(plugin, 1L, 1L);
 
         return true;
+    }
+
+    private List<OrbPart> buildFrontOrbCluster(World world, Location origin, List<BlockDisplay> trackOut) {
+        List<OrbPart> parts = new ArrayList<>(GLASS_BLOCK_COUNT + BUDDING_AMETHYST_COUNT);
+
+        // 1. Loi trong: 2x2x2 = 8 khoi BUDDING_AMETHYST nam o tam (±0.5, ±0.5, ±0.5)
+        for (int ix = 0; ix < 2; ix++) {
+            for (int iy = 0; iy < 2; iy++) {
+                for (int iz = 0; iz < 2; iz++) {
+                    Vector3f gridOffset = new Vector3f(ix - 0.5f, iy - 0.5f, iz - 0.5f);
+                    BlockDisplay bd = spawnBlockDisplay(world, origin, Material.BUDDING_AMETHYST, 0.16f, true);
+                    parts.add(new OrbPart(bd, gridOffset, 1.0f, true));
+                    trackOut.add(bd);
+                }
+            }
+        }
+
+        // 2. Vo ngoai: 6 mat, moi mat 2x2 = 4 khoi PURPLE_STAINED_GLASS (tong 24 khoi) op sat mat loi
+        float[] sides = {-1.5f, 1.5f};
+        for (float side : sides) {
+            for (int a = 0; a < 2; a++) {
+                for (int b = 0; b < 2; b++) {
+                    float fa = a - 0.5f;
+                    float fb = b - 0.5f;
+                    // Mat tren / duoi (±Y)
+                    BlockDisplay capY = spawnBlockDisplay(world, origin, Material.PURPLE_STAINED_GLASS, 0.16f, false);
+                    parts.add(new OrbPart(capY, new Vector3f(fa, side, fb), 1.0f, false));
+                    trackOut.add(capY);
+                    // Mat trai / phai (±X)
+                    BlockDisplay capX = spawnBlockDisplay(world, origin, Material.PURPLE_STAINED_GLASS, 0.16f, false);
+                    parts.add(new OrbPart(capX, new Vector3f(side, fa, fb), 1.0f, false));
+                    trackOut.add(capX);
+                    // Mat truoc / sau (±Z)
+                    BlockDisplay capZ = spawnBlockDisplay(world, origin, Material.PURPLE_STAINED_GLASS, 0.16f, false);
+                    parts.add(new OrbPart(capZ, new Vector3f(fa, fb, side), 1.0f, false));
+                    trackOut.add(capZ);
+                }
+            }
+        }
+        return parts;
+    }
+
+    private List<OrbPart> ensureClusterAlive(World world, Location center, List<OrbPart> existing, List<Entity> trackedDisplays) {
+        List<OrbPart> out = new ArrayList<>(existing.size());
+        for (OrbPart part : existing) {
+            if (part.display != null && part.display.isValid()) {
+                out.add(part);
+            } else {
+                Material mat = part.isAmethyst ? Material.BUDDING_AMETHYST : Material.PURPLE_STAINED_GLASS;
+                BlockDisplay replacement = spawnBlockDisplay(world, center, mat, part.baseScale, part.isAmethyst);
+                trackedDisplays.add(replacement);
+                out.add(new OrbPart(replacement, part.unitOffset, part.baseScale, part.isAmethyst));
+            }
+        }
+        return out;
+    }
+
+    private void updateOrbCluster(
+            List<OrbPart> parts,
+            Location center,
+            float blockUnit,
+            Vector spinAxis,
+            float spinAngle
+    ) {
+        Vector3f axis = new Vector3f((float) spinAxis.getX(), (float) spinAxis.getY(), (float) spinAxis.getZ());
+        if (axis.lengthSquared() < 1e-4f) {
+            axis.set(0f, 0f, 1f);
+        } else {
+            axis.normalize();
+        }
+        // Xoay CA KHOI 32 block nhu mot the thong nhat khong ho khe va khong lech tam
+        org.joml.Quaternionf q = new org.joml.Quaternionf()
+                .rotateAxis(spinAngle, axis)
+                .rotateXYZ(spinAngle * 0.45f, spinAngle * 0.72f, spinAngle * 0.25f);
+        float blockScale = Math.max(0.12f, blockUnit);
+        // Dich chuyen tam cua khoi [0,1]^3 SAU khi xoay de moi block xoay quanh dung tam hinh hoc
+        Vector3f halfRotated = new Vector3f(blockScale / 2f, blockScale / 2f, blockScale / 2f).rotate(q);
+        Vector3f centeredTranslation = new Vector3f(-halfRotated.x, -halfRotated.y, -halfRotated.z);
+        Vector3f posOffset = new Vector3f();
+
+        for (OrbPart part : parts) {
+            if (part.display == null || !part.display.isValid()) continue;
+            posOffset.set(part.unitOffset).mul(blockScale).rotate(q);
+            part.display.setTransformation(new Transformation(
+                    new Vector3f(centeredTranslation),
+                    new org.joml.Quaternionf(q),
+                    new Vector3f(blockScale, blockScale, blockScale),
+                    new org.joml.Quaternionf()
+            ));
+            Location target = new Location(
+                    center.getWorld(),
+                    center.getX() + posOffset.x,
+                    center.getY() + posOffset.y,
+                    center.getZ() + posOffset.z
+            );
+            part.display.teleport(target);
+        }
     }
 
     private void launchEnergyOrb(
@@ -268,46 +338,21 @@ public final class ThucTuSkill {
             double range,
             double orbSpeed,
             double impactSize,
+            float maxOrbRadius,
             double damage,
             double knockback,
             double density,
             float volume,
             Particle.DustOptions purpleDust,
             Particle.DustOptions coreDust,
-            BlockDisplay purpleGlassOuter,
-            BlockDisplay magentaGlassInner,
+            List<OrbPart> orbParts,
             UUID casterShieldToken,
             List<Entity> trackedDisplays
     ) {
         double halfImpact = Math.max(2.5, impactSize / 2.0);
-        double visualOrbRadius = Math.max(1.6, Math.min(3.2, halfImpact * 0.55));
         Set<UUID> hitEntities = new HashSet<>();
         Vector normalizedDir = safeNormalize(dir, new Vector(0, 0, 1));
         Location orbCenter = visualOrigin.clone();
-
-        // Bat interpolation muot cho qua cau khi phong nhanh
-        try {
-            if (purpleGlassOuter.isValid()) {
-                purpleGlassOuter.setInterpolationDuration(1);
-                purpleGlassOuter.setInterpolationDelay(0);
-            }
-            if (magentaGlassInner.isValid()) {
-                magentaGlassInner.setInterpolationDuration(1);
-                magentaGlassInner.setInterpolationDelay(0);
-            }
-        } catch (Throwable ignored) {}
-
-        // Lop loi tim sang ben trong qua cau
-        BlockDisplay coreBlock = spawnBlockDisplay(world, orbCenter, Material.AMETHYST_BLOCK, (float) (visualOrbRadius * 0.72));
-        BlockDisplay haloGlass = spawnBlockDisplay(world, orbCenter, Material.PURPLE_STAINED_GLASS, (float) (visualOrbRadius * 1.45));
-        try {
-            coreBlock.setInterpolationDuration(1);
-            coreBlock.setInterpolationDelay(0);
-            haloGlass.setInterpolationDuration(1);
-            haloGlass.setInterpolationDelay(0);
-        } catch (Throwable ignored) {}
-        trackedDisplays.add(coreBlock);
-        trackedDisplays.add(haloGlass);
 
         // Vung bao ve theo duong bay qua cau (khong ai pha duoc block quanh qua cau)
         UUID flightShieldToken = protection.registerProtectedSphere(
@@ -356,9 +401,9 @@ public final class ThucTuSkill {
                                 world,
                                 orbCenter,
                                 Math.max(2, (int) (3 * density)),
-                                visualOrbRadius * 0.45,
-                                visualOrbRadius * 0.45,
-                                visualOrbRadius * 0.45,
+                                maxOrbRadius * 0.45,
+                                maxOrbRadius * 0.45,
+                                maxOrbRadius * 0.45,
                                 0.02
                         );
 
@@ -366,28 +411,26 @@ public final class ThucTuSkill {
                         damageEntitiesAround(world, caster, orbCenter, halfImpact, normalizedDir, damage, knockback, hitEntities);
                     }
 
-                    // Xoay cuc nhanh va nhip dap cho 4 lop khoi tao thanh qua cau nang luong khong lo
-                    float pulse = 1.0f + (float) Math.sin(flyTick * 1.1) * 0.1f;
-                    float outerScale = (float) (visualOrbRadius * 1.55) * pulse;
-                    float midScale = (float) (visualOrbRadius * 1.15) * pulse;
-                    float innerScale = (float) (visualOrbRadius * 0.75) * pulse;
-                    float haloScale = (float) (visualOrbRadius * 1.85) * pulse;
-
-                    updateOrbPart(purpleGlassOuter, orbCenter, outerScale, flyTick * 0.52f, 0.808f, 0.566f, 0.162f);
-                    updateOrbPart(magentaGlassInner, orbCenter, midScale, -flyTick * 0.65f, 0.154f, 0.772f, 0.617f);
-                    updateOrbPart(coreBlock, orbCenter, innerScale, flyTick * 0.8f, 0.408f, 0.408f, 0.816f);
-                    updateOrbPart(haloGlass, orbCenter, haloScale, -flyTick * 0.35f, 0.645f, 0.242f, 0.725f);
+                    // Xoay tron toc do cao va nhip dap cho khoi 32 block (2x2x2 nu thach anh + 6 mat 2x2 kinh tim) dang bay
+                    float pulse = 1.0f + (float) Math.sin(flyTick * 1.1) * 0.06f;
+                    updateOrbCluster(
+                            orbParts,
+                            orbCenter,
+                            maxOrbRadius * 0.44f * pulse,
+                            normalizedDir,
+                            flyTick * 0.72f
+                    );
 
                     // Vo hat hinh qua cau (Fibonacci sphere) bao quanh qua cau dang bay
-                    spawnParticleSphere(world, orbCenter, visualOrbRadius * 1.15, Math.max(12, (int) (18 * density)), purpleDust, coreDust);
+                    spawnParticleSphere(world, orbCenter, maxOrbRadius * 1.15, Math.max(12, (int) (18 * density)), purpleDust, coreDust);
                     try {
                         world.spawnParticle(
                                 Particle.REVERSE_PORTAL,
                                 orbCenter,
                                 Math.max(5, (int) (9 * density)),
-                                visualOrbRadius * 0.65,
-                                visualOrbRadius * 0.65,
-                                visualOrbRadius * 0.65,
+                                maxOrbRadius * 0.65,
+                                maxOrbRadius * 0.65,
+                                maxOrbRadius * 0.65,
                                 0.06
                         );
                     } catch (Throwable ignored) {}
@@ -399,17 +442,6 @@ public final class ThucTuSkill {
                     plugin.getLogger().warning("[ThucTu] Loi khi qua cau dang bay: " + ex.getMessage());
                     finishOrb(false);
                 }
-            }
-
-            private void updateOrbPart(BlockDisplay bd, Location loc, float scale, float angle, float ax, float ay, float az) {
-                if (bd == null || !bd.isValid()) return;
-                bd.setTransformation(new Transformation(
-                        new Vector3f(-scale / 2f, -scale / 2f, -scale / 2f),
-                        new AxisAngle4f(angle, ax, ay, az),
-                        new Vector3f(scale, scale, scale),
-                        new AxisAngle4f(0f, 0f, 1f, 0f)
-                ));
-                bd.teleport(loc);
             }
 
             private void finishOrb(boolean explode) {
@@ -439,17 +471,12 @@ public final class ThucTuSkill {
                 protection.unregisterProtectedSphere(casterShieldToken);
                 protection.unregisterProtectedSphere(flightShieldToken);
 
-                removeEntity(purpleGlassOuter);
-                removeEntity(magentaGlassInner);
-                removeEntity(coreBlock);
-                removeEntity(haloGlass);
-            }
-
-            private void removeEntity(BlockDisplay bd) {
-                if (bd != null && bd.isValid()) {
-                    bd.remove();
+                for (OrbPart part : orbParts) {
+                    if (part.display != null && part.display.isValid()) {
+                        part.display.remove();
+                    }
+                    trackedDisplays.remove(part.display);
                 }
-                trackedDisplays.remove(bd);
             }
         }.runTaskTimer(plugin, 0L, 1L);
     }
@@ -516,10 +543,18 @@ public final class ThucTuSkill {
         }
     }
 
-    private BlockDisplay spawnBlockDisplay(World world, Location loc, Material material, float scale) {
+    private BlockDisplay spawnBlockDisplay(World world, Location loc, Material material, float scale, boolean glowing) {
         return world.spawn(loc, BlockDisplay.class, entity -> {
             entity.setBlock(material.createBlockData());
             entity.setBrightness(new Display.Brightness(15, 15));
+            entity.setGlowing(glowing);
+            if (glowing) {
+                entity.setGlowColorOverride(Color.fromRGB(216, 180, 254));
+            }
+            entity.setInterpolationDuration(1);
+            entity.setInterpolationDelay(0);
+            entity.setTeleportDuration(1);
+            entity.setViewRange(2.5f);
             entity.setPersistent(false);
             entity.setTransformation(new Transformation(
                     new Vector3f(-scale / 2f, -scale / 2f, -scale / 2f),

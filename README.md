@@ -4,7 +4,8 @@ Plugin kỹ năng tối thượng cho máy chủ **Minecraft Paper 1.21.11** (Ja
 
 ## Cơ Chế Gắn & Kích Hoạt (Bắt Buộc)
 
-- **Chỉ có thể gắn skill bằng lệnh `/skill <tên skill>`** (hoặc bấm trong GUI `/skill`).
+- **Gắn skill bằng lệnh `/skill <tên skill> [1-5]`** (hoặc bấm trong GUI `/skill`).
+- **Hệ thống 1–5 sao**: Cấp sao càng cao thì sát thương kỹ năng càng mạnh (`1★ = 1.00×`, `2★ = 1.35×`, `3★ = 1.75×`, `4★ = 2.20×`, `5★ = 2.80×`). Riêng **Vô Lượng Không Sứ** tăng thêm thời gian quá tải nhận thức theo sao.
 - **Gắn được lên TẤT CẢ các vật phẩm** (kiếm, rìu, cúp, gậy, khối đất, thức ăn, cung, nỏ, vật phẩm bất kỳ... chỉ cần không phải tay trống). Có thể bật lại giới hạn chỉ vũ khí trong `config.yml` (`binding.require-weapon-in-hand: true`).
 - **Chỉ chuột phải mới kích hoạt skill** trên vật phẩm đã được gắn. Vật phẩm thường chưa gắn skill sẽ **không** tự kích hoạt kỹ năng.
 
@@ -12,17 +13,17 @@ Plugin kỹ năng tối thượng cho máy chủ **Minecraft Paper 1.21.11** (Ja
 
 | Lệnh | Tác dụng |
 | --- | --- |
-| `/skill vankiem` | Gắn **Vạn Kiếm Quy Tông** vào vật phẩm đang cầm |
-| `/skill thiendao` | Gắn **Thiên Đạo Giáng Lâm** vào vật phẩm đang cầm |
-| `/skill thuctu` | Gắn **Thức Tử** vào vật phẩm đang cầm |
-| `/skill voluong` | Gắn **Vô Lượng Không Sứ** vào vật phẩm đang cầm |
-| `/skill phucma` | Gắn **Phục Ma Ngự Trù Tử** vào vật phẩm đang cầm |
-| `/skill tethien` | Gắn **Tề Thiên** vào vật phẩm đang cầm |
-| `/skill tethien2` | Gắn **Tề Thiên 2** vào vật phẩm đang cầm |
-| `/skill thienthach` | Gắn **Thiên Thạch Giới** vào vật phẩm đang cầm |
-| `/skill hoden` | Gắn **Hố Đen** vào vật phẩm đang cầm |
-| `/skill bijan` | Gắn **Sa Mạc Thần Thú** vào vật phẩm đang cầm |
-| `/skill flo` | Gắn **Hào Hoa** vào vật phẩm đang cầm |
+| `/skill vankiem [1-5]` | Gắn **Vạn Kiếm Quy Tông** (1–5 sao) |
+| `/skill thiendao [1-5]` | Gắn **Thiên Đạo Giáng Lâm** (1–5 sao) |
+| `/skill thuctu [1-5]` | Gắn **Thức Tử** (1–5 sao) |
+| `/skill voluong [1-5]` | Gắn **Vô Lượng Không Sứ** (1–5 sao) |
+| `/skill phucma [1-5]` | Gắn **Phục Ma Ngự Trù Tử** (1–5 sao) |
+| `/skill tethien [1-5]` | Gắn **Tề Thiên** (1–5 sao) |
+| `/skill tethien2 [1-5]` | Gắn **Tề Thiên 2** (1–5 sao) |
+| `/skill thienthach [1-5]` | Gắn **Thiên Thạch Giới** (1–5 sao) |
+| `/skill hoden [1-5]` | Gắn **Hố Đen** (1–5 sao) |
+| `/skill bijan [1-5]` | Gắn **Sa Mạc Thần Thú** (1–5 sao) |
+| `/skill flo [1-5]` | Gắn **Hào Hoa** (1–5 sao) |
 | `/skill remove` | Gỡ kỹ năng khỏi vật phẩm đang cầm trên tay |
 | `/skill` hoặc `/skill gui` | Mở GUI 27 ô xem thông số & gắn nhanh vào vật phẩm đang cầm |
 | `/skill reload` | Tải lại `config.yml` và `skills.yml` (Admin) |

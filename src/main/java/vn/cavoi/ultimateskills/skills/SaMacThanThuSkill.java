@@ -61,7 +61,8 @@ public final class SaMacThanThuSkill {
         final double rideSpeed = Math.max(0.35, config.getDouble(TYPE, "ride-speed", 0.72));
         final double explosionRadius = Math.max(3.5, config.getDouble(TYPE, "explosion-radius", 6.5));
         final double hitRadius = Math.max(1.8, config.getDouble(TYPE, "hit-radius", 2.6));
-        final double damage = config.getDouble(TYPE, "damage", 28.0);
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        final double damage = config.getDouble(TYPE, "damage", 28.0) * starMult;
         final double knockup = Math.max(0.4, config.getDouble(TYPE, "knockup-strength", 1.05));
         final double density = config.getDouble(TYPE, "particle-density", 1.35);
         final float volume = (float) config.getDouble(TYPE, "sound-volume", 1.0);

@@ -71,7 +71,8 @@ public final class PhucMaNguTruTuSkill {
         int radius = Math.max(6, Math.min(24, config.getInt(TYPE, "sphere-radius", 15)));
         int durationSeconds = Math.max(2, config.getInt(TYPE, "duration-seconds", 8));
         int slashIntervalTicks = Math.max(2, config.getInt(TYPE, "slash-interval-ticks", 6));
-        double slashDamage = config.getDouble(TYPE, "slash-damage", 3.0);
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        double slashDamage = config.getDouble(TYPE, "slash-damage", 3.0) * starMult;
         int strengthLevel = Math.max(1, config.getInt(TYPE, "strength-level", 2));
         int slownessAmp = Math.max(0, config.getInt(TYPE, "slowness-amplifier", 4));
         String shrineStyle = config.getString(TYPE, "shrine-style", "temple").toLowerCase(Locale.ROOT);
@@ -81,7 +82,9 @@ public final class PhucMaNguTruTuSkill {
         float volume = (float) config.getDouble(TYPE, "sound-volume", 1.0);
 
         // Khong cho phep mo cung luc voi Vo Luong Khong Su hoac Phuc Ma Ngu Tru Tu khac
-        final UUID domainToken = protection.tryAcquireDomain(caster, TYPE, (durationSeconds + 1L) * 1000L);
+        final int buildTicks = 20; // Dung 1 giay: 0-8 ticks san duoi chan, 9-20 ticks cac vong cong vom
+        final int floorBuildTicks = 8;
+        final UUID domainToken = protection.tryAcquireDomain(caster, TYPE, (durationSeconds + 2L) * 1000L);
         if (domainToken == null) {
             ProtectionManager.ActiveDomain cur = protection.getActiveDomain();
             String owner = cur != null ? cur.ownerName() : "người chơi khác";
@@ -95,8 +98,8 @@ public final class PhucMaNguTruTuSkill {
             return false;
         }
 
-        UUID shieldToken = unbreakable
-                ? protection.registerProtectedSphere(center, radius + 1.5, (durationSeconds + 1L) * 1000L)
+        final UUID shieldToken = unbreakable
+                ? protection.registerProtectedSphere(center, radius + 1.5, (durationSeconds + 2L) * 1000L)
                 : null;
 
         // Tieu de Lanh Dia Khai Trien + Thu an Diem Ma Thien
@@ -109,46 +112,20 @@ public final class PhucMaNguTruTuSkill {
         world.playSound(center, Sound.ENTITY_WITHER_SPAWN, volume * 0.85f, 0.55f);
         world.playSound(center, Sound.BLOCK_BELL_RESONATE, volume * 0.9f, 0.5f);
 
-        // Xay ket gioi hinh qua cau bang khoi CRIMSON_NYLIUM giong Vo Luong Khong Su
-        Map<Location, BlockData> localSnapshot = new HashMap<>();
-        Material domainMat = config.getMaterial(TYPE, "domain-block", Material.CRIMSON_NYLIUM);
-        BlockData domainBlock = domainMat.createBlockData();
-        BlockData ribBlock = Material.RED_NETHER_BRICKS.createBlockData();
-        BlockData cornerBlock = Material.POLISHED_BLACKSTONE.createBlockData();
+        // Chuan bi vat lieu ket gioi CRIMSON_NYLIUM (se xay theo 2 giai doan trong 1 giay)
+        final Map<Location, BlockData> localSnapshot = new HashMap<>();
+        final Material domainMat = config.getMaterial(TYPE, "domain-block", Material.CRIMSON_NYLIUM);
+        final BlockData domainBlock = domainMat.createBlockData();
+        final BlockData ribBlock = Material.RED_NETHER_BRICKS.createBlockData();
+        final BlockData cornerBlock = Material.POLISHED_BLACKSTONE.createBlockData();
 
-        int cx = center.getBlockX();
-        int cy = center.getBlockY();
-        int cz = center.getBlockZ();
-        int minY = world.getMinHeight() + 1;
-        int maxY = world.getMaxHeight() - 2;
-        double outerSq = radius * radius;
-        double innerSq = (radius - 1.15) * (radius - 1.15);
-
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                double horizSq = dx * dx + dz * dz;
-                if (horizSq > outerSq) continue;
-
-                // San phang bang Crimson Nylium (vien gach Blackstone)
-                int fy = cy - 1;
-                if (fy >= minY && fy <= maxY) {
-                    boolean isRim = horizSq > innerSq - 2.0;
-                    replaceIfAllowed(caster, world, cx + dx, fy, cz + dz, isRim ? cornerBlock : domainBlock, localSnapshot);
-                }
-
-                // Vom qua cau rong bang Crimson Nylium
-                int domeMaxDy = (int) Math.ceil(Math.sqrt(Math.max(0.0, outerSq - horizSq)));
-                for (int dy = 0; dy <= domeMaxDy; dy++) {
-                    double distSq = horizSq + dy * dy;
-                    if (distSq < innerSq || distSq > outerSq) continue;
-                    int by = cy + dy;
-                    if (by < minY || by > maxY) continue;
-
-                    boolean isRib = (dx == 0 || dz == 0 || Math.abs(dx) == Math.abs(dz) || dy == 0);
-                    replaceIfAllowed(caster, world, cx + dx, by, cz + dz, isRib ? ribBlock : domainBlock, localSnapshot);
-                }
-            }
-        }
+        final int cx = center.getBlockX();
+        final int cy = center.getBlockY();
+        final int cz = center.getBlockZ();
+        final int minY = world.getMinHeight() + 1;
+        final int maxY = world.getMaxHeight() - 2;
+        final double outerSq = radius * radius;
+        final double innerSq = (radius - 1.15) * (radius - 1.15);
 
         // Dung ngoi den / kham tho bien dang hoac khoi thit nhieu mat bang BlockDisplay
         Vector rawLookDir = caster.getLocation().getDirection().setY(0);
@@ -159,27 +136,19 @@ public final class PhucMaNguTruTuSkill {
         final Vector rightDir = lookDir.clone().crossProduct(new Vector(0, 1, 0)).normalize();
         final float yawRad = (float) Math.atan2(-lookDir.getX(), lookDir.getZ());
 
-        Location shrineBase = center.clone().add(lookDir.clone().multiply(-3.2));
-        List<BlockDisplay> shrineDisplays = new ArrayList<>();
-        List<BlockDisplay> eyeDisplays = new ArrayList<>();
-
-        if (shrineStyle.equals("flesh")) {
-            buildFleshAltar(world, shrineBase, lookDir, rightDir, yawRad, shrineDisplays, eyeDisplays);
-        } else {
-            buildDeformedTemple(world, shrineBase, lookDir, rightDir, yawRad, shrineDisplays, eyeDisplays);
-        }
+        final Location shrineBase = center.clone().add(lookDir.clone().multiply(-3.2));
+        final List<BlockDisplay> shrineDisplays = new ArrayList<>();
+        final List<BlockDisplay> eyeDisplays = new ArrayList<>();
+        final List<BlockDisplay> sealDisplays = new ArrayList<>();
+        final Location chest = caster.getLocation().add(0, 1.35, 0).add(lookDir.clone().multiply(1.3));
 
         // Hieu ung thu an Diem Ma Thien truoc nguc nguoi choi
-        List<BlockDisplay> sealDisplays = new ArrayList<>();
-        Location chest = caster.getLocation().add(0, 1.35, 0).add(lookDir.clone().multiply(1.3));
-        BlockDisplay sealCore = spawnShrinePart(world, chest, Material.REDSTONE_BLOCK, 0.45f, 0.45f, 0.12f, yawRad);
-        BlockDisplay sealLeft = spawnShrinePart(world, chest.clone().add(rightDir.clone().multiply(-0.42)), Material.OBSIDIAN, 0.25f, 0.72f, 0.25f, yawRad);
-        BlockDisplay sealRight = spawnShrinePart(world, chest.clone().add(rightDir.clone().multiply(0.42)), Material.OBSIDIAN, 0.25f, 0.72f, 0.25f, yawRad);
+        final BlockDisplay sealCore = spawnShrinePart(world, chest, Material.REDSTONE_BLOCK, 0.45f, 0.45f, 0.12f, yawRad);
+        final BlockDisplay sealLeft = spawnShrinePart(world, chest.clone().add(rightDir.clone().multiply(-0.42)), Material.OBSIDIAN, 0.25f, 0.72f, 0.25f, yawRad);
+        final BlockDisplay sealRight = spawnShrinePart(world, chest.clone().add(rightDir.clone().multiply(0.42)), Material.OBSIDIAN, 0.25f, 0.72f, 0.25f, yawRad);
         sealDisplays.add(sealCore);
         sealDisplays.add(sealLeft);
         sealDisplays.add(sealRight);
-
-        trackedDisplays.addAll(shrineDisplays);
         trackedDisplays.addAll(sealDisplays);
 
         // Ban than nhan Suc Manh II + Nhin Trong Bong Toi trong 1 phut (1200 ticks = 60 giay)
@@ -200,17 +169,90 @@ public final class PhucMaNguTruTuSkill {
                 true
         ));
 
-        Particle.DustOptions redDust = new Particle.DustOptions(Color.fromRGB(239, 68, 68), 1.6f);
-        Particle.DustOptions darkDust = new Particle.DustOptions(Color.fromRGB(24, 10, 14), 1.9f);
-        Particle.DustOptions whiteSlash = new Particle.DustOptions(Color.fromRGB(255, 241, 242), 1.35f);
-        int totalTicks = durationSeconds * 20;
+        final Particle.DustOptions redDust = new Particle.DustOptions(Color.fromRGB(239, 68, 68), 1.6f);
+        final Particle.DustOptions darkDust = new Particle.DustOptions(Color.fromRGB(24, 10, 14), 1.9f);
+        final Particle.DustOptions whiteSlash = new Particle.DustOptions(Color.fromRGB(255, 241, 242), 1.35f);
+        final int totalTicks = buildTicks + durationSeconds * 20;
 
         new BukkitRunnable() {
             int tick = 0;
+            int lastFloorRing = -1;
+            int lastDomeY = -1;
+            boolean shrineSpawned = false;
 
             @Override
             public void run() {
                 tick++;
+
+                // Giai doan 1 (ticks 1..8 = 0.0-0.4s): Trai san Crimson Nylium duoi chan nguoi choi
+                if (tick <= floorBuildTicks) {
+                    int fy = cy - 1;
+                    if (fy >= minY && fy <= maxY) {
+                        int targetR = Math.max(1, (int) Math.ceil((tick / (double) floorBuildTicks) * radius));
+                        double prevSq = lastFloorRing < 0 ? -1.0 : lastFloorRing * lastFloorRing;
+                        double targetSq = targetR * targetR;
+                        for (int dx = -targetR; dx <= targetR; dx++) {
+                            for (int dz = -targetR; dz <= targetR; dz++) {
+                                double horizSq = dx * dx + dz * dz;
+                                if (horizSq > outerSq || horizSq > targetSq || horizSq <= prevSq) continue;
+                                boolean isRim = horizSq > innerSq - 2.0;
+                                replaceIfAllowed(caster, world, cx + dx, fy, cz + dz, isRim ? cornerBlock : domainBlock, localSnapshot);
+                            }
+                        }
+                        for (int a = 0; a < 20; a++) {
+                            double ang = (Math.PI * 2.0 * a) / 20.0;
+                            Location pLoc = new Location(world, center.getX() + Math.cos(ang) * targetR, cy + 0.15, center.getZ() + Math.sin(ang) * targetR);
+                            world.spawnParticle(Particle.DUST, pLoc, 1, 0.1, 0.05, 0.1, redDust);
+                        }
+                        lastFloorRing = targetR;
+                    }
+                } else if (tick <= buildTicks) {
+                    // Sau khi san xong thi dung kham tho va bat dau tao cac vong cong vom
+                    if (!shrineSpawned) {
+                        shrineSpawned = true;
+                        if (shrineStyle.equals("flesh")) {
+                            buildFleshAltar(world, shrineBase, lookDir, rightDir, yawRad, shrineDisplays, eyeDisplays);
+                        } else {
+                            buildDeformedTemple(world, shrineBase, lookDir, rightDir, yawRad, shrineDisplays, eyeDisplays);
+                        }
+                        trackedDisplays.addAll(shrineDisplays);
+                        world.playSound(center, Sound.BLOCK_NETHER_BRICKS_PLACE, volume, 0.7f);
+                    }
+
+                    // Giai doan 2 (ticks 9..20 = 0.4-1.0s): Tao cac vong cong vom Crimson Nylium tu san di len
+                    double domeP = (tick - floorBuildTicks) / (double) (buildTicks - floorBuildTicks);
+                    int targetY = Math.min(radius, (int) Math.ceil(domeP * radius));
+                    for (int dy = Math.max(0, lastDomeY + 1); dy <= targetY; dy++) {
+                        int by = cy + dy;
+                        if (by < minY || by > maxY) continue;
+                        int dySq = dy * dy;
+                        for (int dx = -radius; dx <= radius; dx++) {
+                            for (int dz = -radius; dz <= radius; dz++) {
+                                double distSq = dx * dx + dz * dz + dySq;
+                                if (distSq < innerSq || distSq > outerSq) continue;
+                                boolean isRib = (dx == 0 || dz == 0 || Math.abs(dx) == Math.abs(dz) || dy == 0);
+                                replaceIfAllowed(caster, world, cx + dx, by, cz + dz, isRib ? ribBlock : domainBlock, localSnapshot);
+                            }
+                        }
+                        double ringR = Math.sqrt(Math.max(0.0, outerSq - dySq));
+                        int pts = Math.max(12, (int) (ringR * 2.2));
+                        for (int a = 0; a < pts; a++) {
+                            double ang = (Math.PI * 2.0 * a) / pts;
+                            Location pLoc = new Location(world, center.getX() + Math.cos(ang) * ringR, by + 0.5, center.getZ() + Math.sin(ang) * ringR);
+                            world.spawnParticle(Particle.DUST, pLoc, 1, 0.05, 0.05, 0.05, redDust);
+                        }
+                    }
+                    lastDomeY = targetY;
+                }
+
+                // Bat ky ai vao lanh dia deu nhan hieu ung Nhin Trong Bong Toi (1 phut)
+                if (tick % 5 == 0) {
+                    for (Entity entity : world.getNearbyEntities(center, radius, radius * 0.75, radius)) {
+                        if (!(entity instanceof LivingEntity living)) continue;
+                        if (living.getLocation().distanceSquared(center) > outerSq) continue;
+                        living.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 1200, 0, false, false, true));
+                    }
+                }
 
                 // An chu Diem Ma Thien khep lai & tan bien sau 1.2s dau
                 if (tick <= 24) {
@@ -248,8 +290,8 @@ public final class PhucMaNguTruTuSkill {
                     }
                 }
 
-                // CHEM LIEN HOAN khap ket gioi (Cleave & Dismantle)
-                if (tick % slashIntervalTicks == 0) {
+                // CHEM LIEN HOAN khap ket gioi (Cleave & Dismantle) - bat dau sau khi dung xong 1s
+                if (tick >= buildTicks && (tick - buildTicks) % slashIntervalTicks == 0) {
                     int slashCount = Math.max(5, (int) (8 * density));
                     for (int i = 0; i < slashCount; i++) {
                         double ang = random.nextDouble() * Math.PI * 2.0;

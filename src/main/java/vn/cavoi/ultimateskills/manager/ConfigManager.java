@@ -3,6 +3,7 @@ package vn.cavoi.ultimateskills.manager;
 import vn.cavoi.ultimateskills.CaVoiUltimateSkills;
 import vn.cavoi.ultimateskills.model.SkillType;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -11,14 +12,21 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class ConfigManager {
-    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
+    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.builder()
+            .character('&')
+            .hexColors()
+            .build();
 
     private final CaVoiUltimateSkills plugin;
+    private final Map<UUID, Integer> activeCastStars = new ConcurrentHashMap<>();
     private FileConfiguration skillsConfig;
     private File skillsFile;
 
@@ -138,6 +146,180 @@ public final class ConfigManager {
         return plugin.getConfig().getStringList("protection.blocked-worlds");
     }
 
+    public int clampStars(int stars) {
+        return Math.max(1, Math.min(5, stars));
+    }
+
+    public double getStarDamageMultiplier(int stars) {
+        return switch (clampStars(stars)) {
+            case 2 -> 1.35;
+            case 3 -> 1.75;
+            case 4 -> 2.20;
+            case 5 -> 2.80;
+            default -> 1.00;
+        };
+    }
+
+    public double getStarDurationMultiplier(int stars) {
+        return switch (clampStars(stars)) {
+            case 2 -> 1.15;
+            case 3 -> 1.30;
+            case 4 -> 1.45;
+            case 5 -> 1.65;
+            default -> 1.00;
+        };
+    }
+
+    public void setActiveCastStars(UUID playerId, int stars) {
+        activeCastStars.put(playerId, clampStars(stars));
+    }
+
+    public int getActiveCastStars(UUID playerId) {
+        return activeCastStars.getOrDefault(playerId, 1);
+    }
+
+    public double getActiveStarMultiplier(UUID playerId) {
+        return getStarDamageMultiplier(getActiveCastStars(playerId));
+    }
+
+    public double getActiveStarDurationMultiplier(UUID playerId) {
+        return getStarDurationMultiplier(getActiveCastStars(playerId));
+    }
+
+    public String getStarBar(int stars) {
+        int s = clampStars(stars);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= 5; i++) {
+            sb.append(i <= s ? "★" : "☆");
+        }
+        return sb.toString();
+    }
+
+    public String getSkillAccentHex(SkillType type) {
+        return switch (type) {
+            case VAN_KIEM_QUY_TONG -> "#38BDF8";
+            case THIEN_DAO_GIANG_LAM -> "#FACC15";
+            case THUC_TU -> "#C084FC";
+            case VO_LUONG_KHONG_SU -> "#2DD4BF";
+            case PHUC_MA_NGU_TRU_TU -> "#F87171";
+            case TE_THIEN -> "#FBBF24";
+            case TE_THIEN_2 -> "#FB923C";
+            case THIEN_THACH_GIOI -> "#F97316";
+            case HO_DEN -> "#A855F7";
+            case SA_MAC_THAN_THU -> "#EAB308";
+            case HAO_HOA -> "#F472B6";
+        };
+    }
+
+    public String getSkillClassTitle(SkillType type) {
+        return switch (type) {
+            case VAN_KIEM_QUY_TONG -> "Kiếm Tiên Vạn Kiếm";
+            case THIEN_DAO_GIANG_LAM -> "Thiên Đạo Pháp Sư";
+            case THUC_TU -> "Hư Không Thuật Sư";
+            case VO_LUONG_KHONG_SU -> "Vô Lượng Đế Vương";
+            case PHUC_MA_NGU_TRU_TU -> "Chú Thuật Vương";
+            case TE_THIEN -> "Mỹ Hầu Vương";
+            case TE_THIEN_2 -> "Đại Thánh Tề Thiên";
+            case THIEN_THACH_GIOI -> "Hỏa Tinh Sư";
+            case HO_DEN -> "Hắc Ám Pháp Sư";
+            case SA_MAC_THAN_THU -> "Đấu Sĩ Sa Mạc";
+            case HAO_HOA -> "Hào Hoa Kiếm Khách";
+        };
+    }
+
+    private String formatNumber(double value) {
+        if (Math.abs(value - Math.rint(value)) < 0.05) {
+            return String.valueOf((long) Math.rint(value));
+        }
+        return String.format(Locale.US, "%.1f", value);
+    }
+
+    public List<String> buildSkillLoreCardRaw(SkillType type, int stars) {
+        int s = clampStars(stars);
+        double mult = getStarDamageMultiplier(s);
+        double durMult = getStarDurationMultiplier(s);
+        String accent = "&" + getSkillAccentHex(type);
+        String name = getSkillName(type);
+        String classTitle = getSkillClassTitle(type);
+        String starsStr = getStarBar(s);
+
+        List<String> lines = new ArrayList<>();
+        lines.add(accent + "● &l" + name + " &#FDBA74〚 CHỦ ĐỘNG 〛");
+        lines.add("&7◈ Cấp &#FACC15" + s + "&7/5 &#FACC15" + starsStr + " &8| " + accent + "✦ " + classTitle);
+        lines.add(accent + "----------------------");
+
+        switch (type) {
+            case VAN_KIEM_QUY_TONG -> {
+                int count = Math.max(4, getInt(type, "sword-count", 24));
+                double range = getDouble(type, "target-range", 15.0);
+                double dmg = getDouble(type, "damage-per-sword", 3.5) * mult;
+                lines.add("&8▸ &fTriệu hồi " + accent + "phi kiếm &f(" + "&#FACC15" + count + "&f) khóa mục tiêu &#FACC15" + formatNumber(range) + " &fblock.");
+                lines.add("&8▸ &fPhóng liên hoàn gây &#FB923C" + formatNumber(dmg) + " &fsát thương mỗi kiếm.");
+            }
+            case THIEN_DAO_GIANG_LAM -> {
+                double radius = getDouble(type, "damage-radius", 5.0);
+                double dmg = getDouble(type, "damage", 18.0) * mult;
+                lines.add("&8▸ &fGiáng " + accent + "đại kiếm vàng &ftừ trời bán kính &#FACC15" + formatNumber(radius) + " &fblock.");
+                lines.add("&8▸ &fNổ chấn động gây &#FB923C" + formatNumber(dmg) + " &fsát thương diện rộng.");
+            }
+            case THUC_TU -> {
+                double range = getDouble(type, "beam-range", 30.0);
+                double dmg = getDouble(type, "damage", 24.0) * mult;
+                lines.add("&8▸ &fTụ " + accent + "24 kính tím + 8 nụ thạch anh &frồi bắn xoay tròn.");
+                lines.add("&8▸ &fQuét qua &#FACC15" + formatNumber(range) + " &fblock gây &#FB923C" + formatNumber(dmg) + " &fsát thương.");
+            }
+            case VO_LUONG_KHONG_SU -> {
+                int dur = Math.max(2, (int) Math.round(getInt(type, "duration-seconds", 8) * durMult));
+                lines.add("&8▸ &fLãnh địa " + accent + "Sculk &f(1s): quá tải nhận thức &#FACC15" + dur + "s&f.");
+                lines.add("&8▸ &fTê liệt địch & cấp &#FB923CNhìn bóng tối &fcho mọi người vào.");
+            }
+            case PHUC_MA_NGU_TRU_TU -> {
+                int dur = Math.max(2, getInt(type, "duration-seconds", 8));
+                double dmg = getDouble(type, "slash-damage", 3.0) * mult;
+                lines.add("&8▸ &fKhai triển " + accent + "khám thờ &f(1s) chém trong &#FACC15" + dur + "s&f.");
+                lines.add("&8▸ &fGây &#FB923C" + formatNumber(dmg) + " &fsát thương & Nhìn bóng tối cho mọi người.");
+            }
+            case TE_THIEN -> {
+                double radius = getDouble(type, "damage-radius", 6.0);
+                double dmg = getDouble(type, "damage", 22.0) * mult;
+                lines.add("&8▸ &fGậy " + accent + "Như Ý 88 khối &fđâm chéo vùng &#FACC15" + formatNumber(radius) + " &fblock.");
+                lines.add("&8▸ &fGây &#FB923C" + formatNumber(dmg) + " &fsát thương rồi thu nhỏ dần biến mất.");
+            }
+            case TE_THIEN_2 -> {
+                double radius = getDouble(type, "damage-radius", 6.5);
+                double dmg = getDouble(type, "damage", 25.0) * mult;
+                lines.add("&8▸ &fGậy " + accent + "mọc trước mặt&f, lớn dần rồi đổ xuống mục tiêu.");
+                lines.add("&8▸ &fChấn động &#FACC15" + formatNumber(radius) + " &fblock gây &#FB923C" + formatNumber(dmg) + " &fsát thương.");
+            }
+            case THIEN_THACH_GIOI -> {
+                int count = Math.max(3, getInt(type, "meteor-count", 6));
+                double radius = getDouble(type, "damage-radius", 8.0);
+                double dmg = getDouble(type, "damage", 26.0) * mult;
+                lines.add("&8▸ &fGọi &#FACC15" + count + " &f" + accent + "thiên thạch magma &fdội vùng &#FACC15" + formatNumber(radius) + " &fblock.");
+                lines.add("&8▸ &fNổ núi lửa gây &#FB923C" + formatNumber(dmg) + " &fsát thương & thiêu đốt.");
+            }
+            case HO_DEN -> {
+                double pull = getDouble(type, "pull-radius", 10.0);
+                double dmg = getDouble(type, "damage", 34.0) * mult;
+                lines.add("&8▸ &fTạo " + accent + "hố đen &fhút mọi sinh vật trong &#FACC15" + formatNumber(pull) + " &fblock.");
+                lines.add("&8▸ &fHết giờ, hố đen phát nổ gây &#FB923C" + formatNumber(dmg) + " &fsát thương.");
+            }
+            case SA_MAC_THAN_THU -> {
+                double dmg = getDouble(type, "damage", 28.0) * mult;
+                double dur = getDouble(type, "duration-seconds", 7.0);
+                lines.add("&8▸ &fTự cưỡi & lái " + accent + "thần thú &f(&#FACC15" + formatNumber(dur) + "s&f), đâm tường không nổ.");
+                lines.add("&8▸ &fTông trúng sinh vật phát nổ gây &#FB923C" + formatNumber(dmg) + " &fsát thương.");
+            }
+            case HAO_HOA -> {
+                double stun = getDouble(type, "stun-seconds", 1.2);
+                double slashDmg = getDouble(type, "slash-damage", 12.0) * mult;
+                lines.add("&8▸ &fNém " + accent + "Tulip Hồng &fchoáng &#FACC15" + formatNumber(stun) + "s&f, rơi 3 bông hoa.");
+                lines.add("&8▸ &fNhặt lướt chém gây &#FB923C" + formatNumber(slashDmg) + " &fsát thương (3/3 x1.5).");
+            }
+        }
+        return lines;
+    }
+
     public Component formatMessage(String messageKey, Map<String, String> placeholders) {
         String prefix = plugin.getConfig().getString("prefix", "");
         String raw = plugin.getConfig().getString("messages." + messageKey, messageKey);
@@ -149,5 +331,9 @@ public final class ConfigManager {
 
     public Component formatRaw(String legacyText) {
         return LEGACY.deserialize(legacyText);
+    }
+
+    public Component formatCardLine(String legacyText) {
+        return LEGACY.deserialize(legacyText).decoration(TextDecoration.ITALIC, false);
     }
 }

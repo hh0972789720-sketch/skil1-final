@@ -85,7 +85,8 @@ public final class ThienThachGioiSkill {
         final World world = caster.getWorld();
         final double targetRange = config.getDouble(TYPE, "target-range", 32.0);
         final double damageRadius = config.getDouble(TYPE, "damage-radius", 8.0);
-        final double damage = config.getDouble(TYPE, "damage", 26.0);
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        final double damage = config.getDouble(TYPE, "damage", 26.0) * starMult;
         final double spawnHeight = config.getDouble(TYPE, "spawn-height", 30.0);
         final double fallSpeed = Math.max(8.0, config.getDouble(TYPE, "fall-speed", 38.0));
         final float meteorScale = (float) Math.max(0.5, config.getDouble(TYPE, "meteor-scale", 1.0));

@@ -57,7 +57,8 @@ public final class TeThienSkill {
         final World world = caster.getWorld();
         final double targetRange = config.getDouble(TYPE, "target-range", 30.0);
         final double damageRadius = config.getDouble(TYPE, "damage-radius", 6.0);
-        final double damage = config.getDouble(TYPE, "damage", 22.0);
+        final double starMult = config.getActiveStarMultiplier(caster.getUniqueId());
+        final double damage = config.getDouble(TYPE, "damage", 22.0) * starMult;
         final double spawnHeight = config.getDouble(TYPE, "spawn-height", 28.0);
         final double fallSpeed = Math.max(8.0, config.getDouble(TYPE, "fall-speed", 42.0));
         final float staffScale = (float) Math.max(0.5, config.getDouble(TYPE, "staff-scale", 1.0));
@@ -157,7 +158,9 @@ public final class TeThienSkill {
         world.playSound(caster.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1.0f, 1.2f);
 
         final double speedPerTick = fallSpeed / 20.0;
-        final int lingerTicks = 56; // Giu gay cam cheo tren mat dat ~2.8 giay
+        final int holdAfterImpactTicks = 28; // Giu gay cam nguyen ven ~1.4 giay
+        final int shrinkTicks = 36;          // Sau do nho dan ~1.8 giay roi moi bien mat
+        final int lingerTicks = holdAfterImpactTicks + shrinkTicks;
 
         // Danh sach manh vo no (BlockDisplay bay theo parabol, khong pha block map)
         final List<BlockDisplay> debrisList = new ArrayList<>();
@@ -271,6 +274,56 @@ public final class TeThienSkill {
                         v.setY(Math.abs(v.getY()) * 0.3);
                     }
                     d.teleport(next);
+                    // Thu nho dan cac manh vo khi cay gay bat dau tan bien
+                    if (afterImpactTicks > holdAfterImpactTicks) {
+                        float sp = Math.min(1f, (float) (afterImpactTicks - holdAfterImpactTicks) / shrinkTicks);
+                        float ds = Math.max(0.02f, 0.48f * (1f - sp));
+                        Transformation curT = d.getTransformation();
+                        d.setInterpolationDuration(1);
+                        d.setTransformation(new Transformation(
+                                new Vector3f(-ds / 2f, -ds / 2f, -ds / 2f),
+                                curT.getLeftRotation(),
+                                new Vector3f(ds, ds, ds),
+                                curT.getRightRotation()
+                        ));
+                    }
+                }
+
+                // Giai doan 4: Cay gay KHONG bien mat dot ngot -> NHO DAN ve goc roi moi bien mat
+                if (afterImpactTicks > holdAfterImpactTicks) {
+                    float sp = Math.min(1f, (float) (afterImpactTicks - holdAfterImpactTicks) / shrinkTicks);
+                    float shrinkFactor = Math.max(0.02f, 1.0f - (sp * sp));
+                    float blockScale = staffScale * shrinkFactor;
+                    for (StaffBlock sb : staffBlocks) {
+                        if (!sb.display.isValid()) continue;
+                        sb.display.setInterpolationDuration(1);
+                        sb.display.setInterpolationDelay(0);
+                        sb.display.setTransformation(new Transformation(
+                                new Vector3f(0f, 0f, 0f),
+                                new Quaternionf(staffQuat),
+                                new Vector3f(blockScale, blockScale, blockScale),
+                                new Quaternionf()
+                        ));
+                        sb.display.teleport(new Location(
+                                world,
+                                plantPivot.getX() + sb.ox * shrinkFactor,
+                                plantPivot.getY() + sb.oy * shrinkFactor,
+                                plantPivot.getZ() + sb.oz * shrinkFactor
+                        ));
+                    }
+                    if (afterImpactTicks % 3 == 0) {
+                        world.spawnParticle(
+                                Particle.DUST,
+                                impactLoc.clone().add(0, 0.6 + 2.5 * shrinkFactor, 0),
+                                6,
+                                0.5 * shrinkFactor + 0.15,
+                                1.2 * shrinkFactor + 0.15,
+                                0.5 * shrinkFactor + 0.15,
+                                0,
+                                new Particle.DustOptions(Color.fromRGB(250, 204, 21), 1.4f)
+                        );
+                        world.spawnParticle(Particle.END_ROD, impactLoc.clone().add(0, 0.5, 0), 3, 0.4, 0.6 * shrinkFactor, 0.4, 0.03);
+                    }
                 }
 
                 if (afterImpactTicks >= lingerTicks) {
