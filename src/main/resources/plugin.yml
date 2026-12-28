@@ -3,7 +3,7 @@ version: '1.0.0'
 main: vn.cavoi.ultimateskills.CaVoiUltimateSkills
 api-version: '1.21'
 authors: [CaVoiMC]
-description: He thong 14 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan toi da 4 skill (1-5 sao) vao 1 vat pham bang lenh /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai].
+description: He thong 15 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan toi da 4 skill (1-5 sao) vao 1 vat pham bang lenh /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai].
 softdepend:
   - WorldGuard
   - GriefPrevention
@@ -14,6 +14,11 @@ commands:
     aliases: [cavoi, skills, cvskill]
     usage: /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai] | remove [kieu] | gui | reload | toggle | resetcd
     permission: cavoi.use
+  skinitem:
+    description: Doi ngoai hinh 3D (skin model) cho vat pham dang cam tren tay
+    aliases: [skin, itemskin]
+    usage: /skinitem <tenskin|list|remove>
+    permission: cavoi.skinitem
 
 permissions:
   cavoi.use:
@@ -25,6 +30,9 @@ permissions:
   cavoi.bypass.protection:
     description: Bo qua kiem tra spawn/WorldGuard khi dung skill
     default: op
+  cavoi.skinitem:
+    description: Dung lenh /skinitem de gan hoac go skin model cho vat pham tren tay
+    default: true
   cavoi.skill.vankiem:
     description: Gan va su dung ky nang Van Kiem Quy Tong
     default: true
@@ -66,4 +74,7 @@ permissions:
     default: true
   cavoi.skill.saobang:
     description: Gan va su dung ky nang Mua Sao Bang (Starfall)
+    default: true
+  cavoi.skill.recay:
+    description: Gan va su dung ky nang Moc Don Re Cay Troi Buoc (20x20, troi 10s)
     default: true

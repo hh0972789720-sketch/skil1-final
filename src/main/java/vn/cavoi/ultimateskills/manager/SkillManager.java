@@ -9,6 +9,7 @@ import vn.cavoi.ultimateskills.skills.LongKichSkill;
 import vn.cavoi.ultimateskills.skills.MuaSaoBangSkill;
 import vn.cavoi.ultimateskills.skills.PhucMaNguTruTuSkill;
 import vn.cavoi.ultimateskills.skills.QuyCaoSkill;
+import vn.cavoi.ultimateskills.skills.ReCayTroiBuocSkill;
 import vn.cavoi.ultimateskills.skills.SaMacThanThuSkill;
 import vn.cavoi.ultimateskills.skills.TeThien2Skill;
 import vn.cavoi.ultimateskills.skills.TeThienSkill;
@@ -58,6 +59,7 @@ public final class SkillManager {
     private final QuyCaoSkill quyCaoSkill;
     private final LongKichSkill longKichSkill;
     private final MuaSaoBangSkill muaSaoBangSkill;
+    private final ReCayTroiBuocSkill reCayTroiBuocSkill;
 
     public SkillManager(
             CaVoiUltimateSkills plugin,
@@ -87,6 +89,7 @@ public final class SkillManager {
         this.quyCaoSkill = new QuyCaoSkill(plugin, config, protection);
         this.longKichSkill = new LongKichSkill(plugin, config, protection);
         this.muaSaoBangSkill = new MuaSaoBangSkill(plugin, config, protection);
+        this.reCayTroiBuocSkill = new ReCayTroiBuocSkill(plugin, config, protection);
     }
 
     public boolean bindSkillToHeldWeapon(Player player, SkillType type) {
@@ -359,6 +362,7 @@ public final class SkillManager {
             case QUY_CAO -> quyCaoSkill.cast(player, trackedDisplays);
             case LONG_KICH -> longKichSkill.cast(player, trackedDisplays);
             case MUA_SAO_BANG -> muaSaoBangSkill.cast(player, trackedDisplays);
+            case RE_CAY_TROI_BUOC -> reCayTroiBuocSkill.cast(player, trackedDisplays);
         };
 
         if (success) {

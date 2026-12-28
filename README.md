@@ -27,13 +27,26 @@ Plugin kỹ năng tối thượng cho máy chủ **Minecraft Paper 1.21.11** (Ja
 | `/skill kon [1-5] [kiểu]` | Gắn **Quỷ Cáo** (1–5 sao) |
 | `/skill longkich [1-5] [kiểu]` | Gắn **Long Kích** (1–5 sao) |
 | `/skill saobang [1-5] [kiểu]` | Gắn **Mưa Sao Băng** (1–5 sao) |
+| `/skill recay [1-5] [kiểu]` | Gắn **Mộc Độn: Rễ Cây Trói Buộc** (1–5 sao, vùng 20×20 trói 10s) |
 | `/skill remove [kiểu]` | Gỡ kỹ năng khỏi vật phẩm (bỏ trống để gỡ tất cả) |
 | `/skill` hoặc `/skill gui` | Mở GUI 27 ô xem thông số & gắn nhanh vào vật phẩm đang cầm |
 | `/skill reload` | Tải lại `config.yml` và `skills.yml` (Admin) |
 | `/skill toggle <skill>` | Bật/tắt nhanh từng kỹ năng (Admin) |
 | `/skill resetcd [player]` | Xóa cooldown cho người chơi (Admin) |
+| `/skinitem kimcobong` | Đổi ngoại hình vật phẩm đang cầm thành **Kim Cô Bổng Hoàng Kim** (giữ nguyên mọi skill đã gắn) |
+| `/skinitem kiemfio` | Đổi ngoại hình vật phẩm đang cầm thành **Kiếm Fio** (lưỡi băng xanh, hào quang điện & ngọc tím) |
+| `/skinitem luoihai` | Đổi ngoại hình vật phẩm đang cầm thành **Lưỡi Hái Linh Hồn** (lưỡi ngọc bích, 3 mắt lửa & cán hắc diện) |
+| `/skinitem hackimdao` | Đổi ngoại hình vật phẩm đang cầm thành **Hắc Kim Đao** (sống xanh đen, lưỡi vàng khuyết & tay cầm đỏ ngọc) |
+| `/skinitem crucible` | Đổi ngoại hình vật phẩm đang cầm thành **Huyết Kiếm Crucible** (lưỡi đỏ năng lượng xòe búa, lưới rune vàng & hộ thủ thép) |
+| `/skinitem huyetnguyet` | Đổi ngoại hình vật phẩm đang cầm thành **Huyết Nguyệt Kiếm** (lưỡi đỏ ánh hồng, cổ thẳng 2 nút máu & quai chắn chữ D) |
+| `/skinitem lichblade` | Đổi ngoại hình vật phẩm đang cầm thành **Băng Hồn Đại Kiếm (Lichblade)** (lưỡi ngọc băng, lửa linh hồn & hộ thủ đầu lâu có sừng) |
+| `/skinitem dainsleif` | Đổi ngoại hình vật phẩm đang cầm thành **Dainsleif** (thanh kiếm đỏ mảnh, hộ thủ tròn lõi lửa & núm giáo đỏ) |
+| `/skinitem list` | Xem danh sách skin vật phẩm có sẵn |
+| `/skinitem remove` | Gỡ skin, trả lại ngoại hình vật phẩm gốc |
 
 > **4 kiểu kích hoạt (`[kiểu]`):** `chuotphai` (mặc định), `chuottrai`, `ngoichuotphai`, `ngoichuottrai` — có thể gắn **tối đa 4 kỹ năng khác nhau** trên cùng 1 vật phẩm!
+>
+> **Cài ngoại hình `/skinitem`:** Nén thư mục `resourcepack/` đi kèm (trong `skil1.zip`) thành file `.zip` và cài vào client hoặc đặt làm server resource pack để hiển thị cả 8 model 3D skin vũ khí trên Paper 1.21.11.
 
 ## Cách Xuất Ra File `.jar` (Cực Nhanh)
 

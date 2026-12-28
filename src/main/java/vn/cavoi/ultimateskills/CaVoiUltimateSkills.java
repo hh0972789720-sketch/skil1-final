@@ -1,6 +1,7 @@
 package vn.cavoi.ultimateskills;
 
 import vn.cavoi.ultimateskills.command.SkillCommand;
+import vn.cavoi.ultimateskills.command.SkinItemCommand;
 import vn.cavoi.ultimateskills.gui.SkillGuiManager;
 import vn.cavoi.ultimateskills.listener.SkillInteractListener;
 import vn.cavoi.ultimateskills.manager.ConfigManager;
@@ -30,6 +31,13 @@ public final class CaVoiUltimateSkills extends JavaPlugin {
         if (command != null) {
             command.setExecutor(skillCommand);
             command.setTabCompleter(skillCommand);
+        }
+
+        SkinItemCommand skinItemCommand = new SkinItemCommand(this, configManager);
+        PluginCommand skinCmd = getCommand("skinitem");
+        if (skinCmd != null) {
+            skinCmd.setExecutor(skinItemCommand);
+            skinCmd.setTabCompleter(skinItemCommand);
         }
 
         getServer().getPluginManager().registerEvents(

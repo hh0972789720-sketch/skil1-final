@@ -19,7 +19,8 @@ public enum SkillType {
     HAO_HOA("hao_hoa", "flo", "Hào Hoa", Material.PINK_TULIP, "cavoi.skill.flo"),
     QUY_CAO("quy_cao", "kon", "Quỷ Cáo", Material.BONE_BLOCK, "cavoi.skill.kon"),
     LONG_KICH("long_kich", "longkich", "Long Kích", Material.TRIDENT, "cavoi.skill.longkich"),
-    MUA_SAO_BANG("mua_sao_bang", "saobang", "Mưa Sao Băng", Material.NETHER_STAR, "cavoi.skill.saobang");
+    MUA_SAO_BANG("mua_sao_bang", "saobang", "Mưa Sao Băng", Material.NETHER_STAR, "cavoi.skill.saobang"),
+    RE_CAY_TROI_BUOC("re_cay_troi_buoc", "recay", "Mộc Độn: Rễ Cây Trói Buộc", Material.MANGROVE_ROOTS, "cavoi.skill.recay");
 
     private final String configKey;
     private final String commandAlias;
@@ -83,6 +84,7 @@ public enum SkillType {
             case "kon", "fox", "quycao", "kitsune", "aki", "chainsaw", "cao", "soi", "quysoi" -> QUY_CAO;
             case "longkich", "trieuvan", "zhaoyun", "lk", "nhaythuong", "cuoitrieuvan", "dragonthrust" -> LONG_KICH;
             case "saobang", "muasaobang", "starfall", "starshower", "msb", "sao", "comet" -> MUA_SAO_BANG;
+            case "recay", "mocdon", "moc", "troibuoc", "troichat", "cothu", "root", "vine", "rc" -> RE_CAY_TROI_BUOC;
             default -> null;
         };
     }

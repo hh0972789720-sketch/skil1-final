@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SkillGuiManager {
-    private static final int[] SKILL_SLOTS = {9, 10, 11, 12, 13, 14, 15, 16, 17, 4, 5, 6, 3, 7};
+    private static final int[] SKILL_SLOTS = {9, 10, 11, 12, 13, 14, 15, 16, 17, 4, 5, 6, 3, 7, 2};
 
     private final ConfigManager config;
     private final CooldownManager cooldowns;

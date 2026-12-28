@@ -212,6 +212,7 @@ public final class ConfigManager {
             case QUY_CAO -> "#FB7185";
             case LONG_KICH -> "#38BDF8";
             case MUA_SAO_BANG -> "#A5B4FC";
+            case RE_CAY_TROI_BUOC -> "#22C55E";
         };
     }
 
@@ -231,6 +232,7 @@ public final class ConfigManager {
             case QUY_CAO -> "Thợ Săn Quỷ";
             case LONG_KICH -> "Long Thương Chiến Thần";
             case MUA_SAO_BANG -> "Tinh Hà Pháp Sư";
+            case RE_CAY_TROI_BUOC -> "Mộc Độn Pháp Sư";
         };
     }
 
@@ -333,7 +335,7 @@ public final class ConfigManager {
                 double dmg = getDouble(type, "damage", 30.0) * mult;
                 double stun = getDouble(type, "stun-seconds", 1.5);
                 double bleed = getDouble(type, "bleed-seconds", 4.0);
-                lines.add("&8▸ &fHô &#FB7185Kon!&f gọi " + accent + "Quỷ Cáo &flao lên cắn xéo từ bên cạnh chân.");
+                lines.add("&8▸ &fHô "&#FB7185Kon!&f" gọi " + accent + "Quỷ Cáo &flao lên cắn xéo từ bên cạnh chân.");
                 lines.add("&8▸ &fMáu bắn tung tóe gây &#FB923C" + formatNumber(dmg) + " &fsát thương, choáng &#FACC15" + formatNumber(stun) + "s &f& chảy máu &#FACC15" + formatNumber(bleed) + "s&f.");
             }
             case LONG_KICH -> {
@@ -348,6 +350,14 @@ public final class ConfigManager {
                 double dmg = getDouble(type, "damage", 16.0) * mult;
                 lines.add("&8▸ &fGọi &#FACC15" + count + " &f" + accent + "sao băng &flao chéo vùng &#FACC15" + formatNumber(radius) + " &fblock.");
                 lines.add("&8▸ &fNổ tinh tú gây &#FB923C" + formatNumber(dmg) + " &fsát thương diện rộng.");
+            }
+            case RE_CAY_TROI_BUOC -> {
+                double size = getDouble(type, "area-size", 20.0);
+                double dur = getDouble(type, "root-duration-seconds", 10.0);
+                double dmg = getDouble(type, "damage", 2.5) * mult;
+                double interval = getDouble(type, "tick-damage-interval", 1.0);
+                lines.add("&8▸ &fVùng &#FACC15" + formatNumber(size) + "×" + formatNumber(size) + " &fblock: " + accent + "rễ cây &fquấn chặt trói bất động &#FACC15" + formatNumber(dur) + "s&f.");
+                lines.add("&8▸ &fSiết chặt gây &#FB923C" + formatNumber(dmg) + " &fsát thương mỗi &#FACC15" + formatNumber(interval) + "s&f.");
             }
         }
         return lines;

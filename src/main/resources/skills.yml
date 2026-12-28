@@ -1,6 +1,6 @@
 # ======================================================
-#  Ca Voi Ultimate Skills - Cau hinh chi tiet 14 ky nang
-#  Gan vao bat ky vat pham nao bang lenh: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|kon|longkich|saobang> [1-5] [kieu]
+#  Ca Voi Ultimate Skills - Cau hinh chi tiet 15 ky nang
+#  Gan vao bat ky vat pham nao bang lenh: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|kon|longkich|saobang|recay> [1-5] [kieu]
 #  Cap sao 1-5: 1*=1.00x | 2*=1.35x | 3*=1.75x | 4*=2.20x | 5*=2.80x sat thuong
 #  Kich hoat: chuotphai | chuottrai | ngoichuotphai | ngoichuottrai
 # ======================================================
@@ -261,4 +261,21 @@ skills:
     fall-speed: 2.3
     star-scale: 0.95
     particle-density: 1.3
+    sound-volume: 1
+
+  re_cay_troi_buoc:
+    enabled: true
+    command-alias: "recay"
+    display-name: "Mộc Độn: Rễ Cây Trói Buộc"
+    permission: "cavoi.skill.recay"
+    cooldown: 30
+    # Vung vuong 20x20 block quanh nguoi dung, re cay bao quanh va troi chat trong 10 giay
+    damage: 2.5
+    area-size: 20
+    vertical-range: 12
+    root-duration-seconds: 10
+    root-height: 2.6
+    root-scale: 0.55
+    tick-damage-interval: 1
+    particle-density: 1.25
     sound-volume: 1
