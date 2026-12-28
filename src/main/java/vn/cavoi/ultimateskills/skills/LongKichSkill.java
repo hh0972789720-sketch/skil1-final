@@ -86,7 +86,7 @@ public final class LongKichSkill {
         caster.setVelocity(fwd.clone().multiply(horizSpeed).setY(vyInit));
 
         world.playSound(startLoc, Sound.ENTITY_ENDER_DRAGON_FLAP, volume * 0.9f, 1.35f);
-        world.playSound(startLoc, Sound.ENTITY_TRIDENT_THROW, volume, 1.15f);
+        world.playSound(startLoc, Sound.ITEM_TRIDENT_THROW, volume, 1.15f);
 
         // Tao Long Thuong bac xanh bang BlockDisplay bay cung nguoi choi
         final List<BlockDisplay> spearParts = new ArrayList<>();
@@ -180,7 +180,7 @@ public final class LongKichSkill {
                     String dmgText = String.format(java.util.Locale.US, "%.1f", doubledPhysicalDamage);
                     caster.sendActionBar(config.formatRaw("&b&l⚡ LONG KÍCH ×2! &fTrúng &e" + victims.size() + " &fmục tiêu (&c" + dmgText + " ST vật lý&f)"));
                     world.playSound(hitCenter, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, volume * 1.1f, 1.35f);
-                    world.playSound(hitCenter, Sound.ENTITY_TRIDENT_THUNDER, volume * 1.1f, 1.2f);
+                    world.playSound(hitCenter, Sound.ITEM_TRIDENT_THUNDER, volume * 1.1f, 1.2f);
                     world.playSound(hitCenter, Sound.ENTITY_PLAYER_ATTACK_CRIT, volume * 1.2f, 0.85f);
 
                     // Cot set rong xanh trang & vong song xung kich
