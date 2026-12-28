@@ -333,7 +333,7 @@ public final class ConfigManager {
                 double dmg = getDouble(type, "damage", 30.0) * mult;
                 double stun = getDouble(type, "stun-seconds", 1.5);
                 double bleed = getDouble(type, "bleed-seconds", 4.0);
-                lines.add("&8▸ &fHô "&#FB7185Kon!&f" gọi " + accent + "Quỷ Cáo &flao lên cắn xéo từ bên cạnh chân.");
+                lines.add("&8▸ &fHô &#FB7185Kon!&f gọi " + accent + "Quỷ Cáo &flao lên cắn xéo từ bên cạnh chân.");
                 lines.add("&8▸ &fMáu bắn tung tóe gây &#FB923C" + formatNumber(dmg) + " &fsát thương, choáng &#FACC15" + formatNumber(stun) + "s &f& chảy máu &#FACC15" + formatNumber(bleed) + "s&f.");
             }
             case LONG_KICH -> {
