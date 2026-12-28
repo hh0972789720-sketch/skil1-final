@@ -2,6 +2,7 @@ package vn.cavoi.ultimateskills.skills;
 
 import vn.cavoi.ultimateskills.CaVoiUltimateSkills;
 import vn.cavoi.ultimateskills.manager.ConfigManager;
+import vn.cavoi.ultimateskills.manager.CooldownManager;
 import vn.cavoi.ultimateskills.manager.ProtectionManager;
 import vn.cavoi.ultimateskills.model.SkillType;
 import org.bukkit.Color;
@@ -47,11 +48,13 @@ public final class HaoHoaSkill {
 
     private final CaVoiUltimateSkills plugin;
     private final ConfigManager config;
+    private final CooldownManager cooldowns;
     private final ProtectionManager protection;
 
-    public HaoHoaSkill(CaVoiUltimateSkills plugin, ConfigManager config, ProtectionManager protection) {
+    public HaoHoaSkill(CaVoiUltimateSkills plugin, ConfigManager config, CooldownManager cooldowns, ProtectionManager protection) {
         this.plugin = plugin;
         this.config = config;
+        this.cooldowns = cooldowns;
         this.protection = protection;
     }
 
@@ -452,12 +455,19 @@ public final class HaoHoaSkill {
         }
 
         if (isFinisher) {
+            double reduceSec = Math.max(0.0, config.getDouble(TYPE, "cooldown-reduce-on-full-combo", 3.0));
+            if (reduceSec > 0) {
+                cooldowns.reduceCooldown(casterId, TYPE, reduceSec);
+            }
+            String reduceText = Math.abs(reduceSec - Math.rint(reduceSec)) < 0.05
+                    ? String.valueOf((long) Math.rint(reduceSec))
+                    : String.format(java.util.Locale.US, "%.1f", reduceSec);
             spawnFlash(world, slashCenter, 2, Color.fromRGB(253, 224, 71));
             world.spawnParticle(Particle.CHERRY_LEAVES, slashCenter, Math.max(30, (int) (45 * density)), 1.6, 1.1, 1.6, 0.18);
             drawCircle(world, slashCenter, 4.2, Particle.DUST, goldDust, -0.95);
             drawCircle(world, slashCenter, 3.2, Particle.DUST, pinkDust, -0.85);
             world.playSound(slashCenter, Sound.ENTITY_PLAYER_LEVELUP, volume * 0.9f, 1.35f);
-            caster.sendActionBar(config.formatRaw("&6&lKẾT LIỄU HOA 3/3! &d+" + healPerFlower + " HP &eChém bùng nổ &f(" + actualDamage + " HP)"));
+            caster.sendActionBar(config.formatRaw("&6&lKẾT LIỄU HOA 3/3! &d+" + healPerFlower + " HP &eChém bùng nổ &f(" + actualDamage + " HP) &a-" + reduceText + "s hồi chiêu"));
         } else {
             caster.sendActionBar(config.formatRaw("&d&lMúa Hoa " + comboStep + "/3 &f· Lướt chém &e" + actualDamage + " HP &f· &a+" + healPerFlower + " HP"));
         }

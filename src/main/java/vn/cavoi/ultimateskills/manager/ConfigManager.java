@@ -1,6 +1,7 @@
 package vn.cavoi.ultimateskills.manager;
 
 import vn.cavoi.ultimateskills.CaVoiUltimateSkills;
+import vn.cavoi.ultimateskills.model.SkillTrigger;
 import vn.cavoi.ultimateskills.model.SkillType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -208,6 +209,9 @@ public final class ConfigManager {
             case HO_DEN -> "#A855F7";
             case SA_MAC_THAN_THU -> "#EAB308";
             case HAO_HOA -> "#F472B6";
+            case QUY_CAO -> "#FB7185";
+            case LONG_KICH -> "#38BDF8";
+            case MUA_SAO_BANG -> "#A5B4FC";
         };
     }
 
@@ -224,6 +228,9 @@ public final class ConfigManager {
             case HO_DEN -> "Hắc Ám Pháp Sư";
             case SA_MAC_THAN_THU -> "Đấu Sĩ Sa Mạc";
             case HAO_HOA -> "Hào Hoa Kiếm Khách";
+            case QUY_CAO -> "Thợ Săn Quỷ";
+            case LONG_KICH -> "Long Thương Chiến Thần";
+            case MUA_SAO_BANG -> "Tinh Hà Pháp Sư";
         };
     }
 
@@ -235,7 +242,12 @@ public final class ConfigManager {
     }
 
     public List<String> buildSkillLoreCardRaw(SkillType type, int stars) {
+        return buildSkillLoreCardRaw(type, stars, SkillTrigger.RIGHT_CLICK);
+    }
+
+    public List<String> buildSkillLoreCardRaw(SkillType type, int stars, SkillTrigger trigger) {
         int s = clampStars(stars);
+        SkillTrigger safeTrigger = trigger == null ? SkillTrigger.RIGHT_CLICK : trigger;
         double mult = getStarDamageMultiplier(s);
         double durMult = getStarDurationMultiplier(s);
         String accent = "&" + getSkillAccentHex(type);
@@ -244,7 +256,7 @@ public final class ConfigManager {
         String starsStr = getStarBar(s);
 
         List<String> lines = new ArrayList<>();
-        lines.add(accent + "● &l" + name + " &#FDBA74〚 CHỦ ĐỘNG 〛");
+        lines.add(accent + "● &l" + name + " &#FDBA74" + safeTrigger.getBadge());
         lines.add("&7◈ Cấp &#FACC15" + s + "&7/5 &#FACC15" + starsStr + " &8| " + accent + "✦ " + classTitle);
         lines.add(accent + "----------------------");
 
@@ -313,8 +325,29 @@ public final class ConfigManager {
             case HAO_HOA -> {
                 double stun = getDouble(type, "stun-seconds", 1.2);
                 double slashDmg = getDouble(type, "slash-damage", 12.0) * mult;
+                double reduceCd = getDouble(type, "cooldown-reduce-on-full-combo", 3.0);
                 lines.add("&8▸ &fNém " + accent + "Tulip Hồng &fchoáng &#FACC15" + formatNumber(stun) + "s&f, rơi 3 bông hoa.");
-                lines.add("&8▸ &fNhặt lướt chém gây &#FB923C" + formatNumber(slashDmg) + " &fsát thương (3/3 x1.5).");
+                lines.add("&8▸ &fNhặt chém &#FB923C" + formatNumber(slashDmg) + " &fsát thương (3/3 x1.5, &a-" + formatNumber(reduceCd) + "s&f hồi chiêu).");
+            }
+            case QUY_CAO -> {
+                double dmg = getDouble(type, "damage", 30.0) * mult;
+                double stun = getDouble(type, "stun-seconds", 1.5);
+                double bleed = getDouble(type, "bleed-seconds", 4.0);
+                lines.add("&8▸ &fHô "&#FB7185Kon!&f" gọi " + accent + "Quỷ Cáo &flao lên cắn xéo từ bên cạnh chân.");
+                lines.add("&8▸ &fMáu bắn tung tóe gây &#FB923C" + formatNumber(dmg) + " &fsát thương, choáng &#FACC15" + formatNumber(stun) + "s &f& chảy máu &#FACC15" + formatNumber(bleed) + "s&f.");
+            }
+            case LONG_KICH -> {
+                double jumpH = getDouble(type, "jump-height", 4.0);
+                double dmg = getDouble(type, "damage", 14.0) * mult * 2.0;
+                lines.add("&8▸ &fBay lên &#FACC15" + formatNumber(jumpH) + " khối &frồi lao xuống cắm " + accent + "Long Thương&f.");
+                lines.add("&8▸ &fTrúng địch: &#FB923C" + formatNumber(dmg) + " (×2 vật lý) &f· Hụt: không hiệu ứng.");
+            }
+            case MUA_SAO_BANG -> {
+                int count = Math.max(4, getInt(type, "star-count", 16));
+                double radius = getDouble(type, "area-radius", 8.5);
+                double dmg = getDouble(type, "damage", 16.0) * mult;
+                lines.add("&8▸ &fGọi &#FACC15" + count + " &f" + accent + "sao băng &flao chéo vùng &#FACC15" + formatNumber(radius) + " &fblock.");
+                lines.add("&8▸ &fNổ tinh tú gây &#FB923C" + formatNumber(dmg) + " &fsát thương diện rộng.");
             }
         }
         return lines;

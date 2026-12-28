@@ -40,6 +40,26 @@ public final class CooldownManager {
         return getRemainingSeconds(playerId, skill) > 0.0;
     }
 
+    public void reduceCooldown(UUID playerId, SkillType skill, double seconds) {
+        if (seconds <= 0) {
+            return;
+        }
+        Map<SkillType, Long> playerMap = cooldowns.get(playerId);
+        if (playerMap == null) {
+            return;
+        }
+        Long expiresAt = playerMap.get(skill);
+        if (expiresAt == null) {
+            return;
+        }
+        long next = expiresAt - (long) (seconds * 1000L);
+        if (next <= System.currentTimeMillis()) {
+            playerMap.remove(skill);
+        } else {
+            playerMap.put(skill, next);
+        }
+    }
+
     public void clearPlayer(UUID playerId) {
         cooldowns.remove(playerId);
     }

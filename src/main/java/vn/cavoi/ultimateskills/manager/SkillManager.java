@@ -1,10 +1,14 @@
 package vn.cavoi.ultimateskills.manager;
 
 import vn.cavoi.ultimateskills.CaVoiUltimateSkills;
+import vn.cavoi.ultimateskills.model.SkillTrigger;
 import vn.cavoi.ultimateskills.model.SkillType;
 import vn.cavoi.ultimateskills.skills.HaoHoaSkill;
 import vn.cavoi.ultimateskills.skills.HoDenSkill;
+import vn.cavoi.ultimateskills.skills.LongKichSkill;
+import vn.cavoi.ultimateskills.skills.MuaSaoBangSkill;
 import vn.cavoi.ultimateskills.skills.PhucMaNguTruTuSkill;
+import vn.cavoi.ultimateskills.skills.QuyCaoSkill;
 import vn.cavoi.ultimateskills.skills.SaMacThanThuSkill;
 import vn.cavoi.ultimateskills.skills.TeThien2Skill;
 import vn.cavoi.ultimateskills.skills.TeThienSkill;
@@ -51,6 +55,9 @@ public final class SkillManager {
     private final HoDenSkill hoDenSkill;
     private final SaMacThanThuSkill saMacSkill;
     private final HaoHoaSkill haoHoaSkill;
+    private final QuyCaoSkill quyCaoSkill;
+    private final LongKichSkill longKichSkill;
+    private final MuaSaoBangSkill muaSaoBangSkill;
 
     public SkillManager(
             CaVoiUltimateSkills plugin,
@@ -76,18 +83,26 @@ public final class SkillManager {
         this.thienThachSkill = new ThienThachGioiSkill(plugin, config, protection);
         this.hoDenSkill = new HoDenSkill(plugin, config, protection);
         this.saMacSkill = new SaMacThanThuSkill(plugin, config, protection);
-        this.haoHoaSkill = new HaoHoaSkill(plugin, config, protection);
+        this.haoHoaSkill = new HaoHoaSkill(plugin, config, cooldowns, protection);
+        this.quyCaoSkill = new QuyCaoSkill(plugin, config, protection);
+        this.longKichSkill = new LongKichSkill(plugin, config, protection);
+        this.muaSaoBangSkill = new MuaSaoBangSkill(plugin, config, protection);
     }
 
     public boolean bindSkillToHeldWeapon(Player player, SkillType type) {
-        return bindSkillToHeldWeapon(player, type, 1);
+        return bindSkillToHeldWeapon(player, type, 1, SkillTrigger.RIGHT_CLICK);
+    }
+
+    public boolean bindSkillToHeldWeapon(Player player, SkillType type, int stars) {
+        return bindSkillToHeldWeapon(player, type, stars, SkillTrigger.RIGHT_CLICK);
     }
 
     /**
-     * Gan skill (1-5 sao) vao vat pham bat ky dang cam tren tay chinh (mac dinh cho phep TAT CA vat pham, tru tay trong).
-     * Neu admin bat binding.require-weapon-in-hand: true thi se chi cho phep vu khi.
+     * Gan skill (1-5 sao) theo dung kieu kich hoat (chuot phai, chuot trai, ngoi+chuot phai, ngoi+chuot trai).
+     * Co the gan toi da 4 skill khac nhau len cung 1 vat pham!
      */
-    public boolean bindSkillToHeldWeapon(Player player, SkillType type, int stars) {
+    public boolean bindSkillToHeldWeapon(Player player, SkillType type, int stars, SkillTrigger trigger) {
+        SkillTrigger safeTrigger = trigger == null ? SkillTrigger.RIGHT_CLICK : trigger;
         int clampedStars = config.clampStars(stars);
         String name = config.getSkillName(type);
         if (!config.isSkillEnabled(type)) {
@@ -112,7 +127,7 @@ public final class SkillManager {
             return false;
         }
 
-        SkillType existing = getSkillFromItem(held);
+        SkillType existing = getSkillFromItem(held, safeTrigger);
         if (existing != null && !config.isAllowReplaceBoundSkill()) {
             player.sendMessage(config.formatMessage("already-bound", Map.of()));
             return false;
@@ -124,14 +139,22 @@ public final class SkillManager {
             return false;
         }
 
-        // Giu nguyen lore goc cua vat pham va xoa card skill cu (neu co) truoc khi them moi
-        List<Component> newLore = stripSkillLore(meta.lore());
-        List<String> cardLines = config.buildSkillLoreCardRaw(type, clampedStars);
+        // Giu nguyen lore goc & cac trigger khac tren cung vat pham, chi thay the dung trigger nay
+        List<Component> newLore = stripSkillLoreForTrigger(meta.lore(), safeTrigger);
+        List<String> cardLines = config.buildSkillLoreCardRaw(type, clampedStars, safeTrigger);
 
-        // Luu ID ky nang, cap sao (1-5) va so dong lore card vao PersistentDataContainer
-        meta.getPersistentDataContainer().set(skillItemKey, PersistentDataType.STRING, type.getConfigKey());
-        meta.getPersistentDataContainer().set(skillStarKey, PersistentDataType.INTEGER, clampedStars);
-        meta.getPersistentDataContainer().set(skillLoreLinesKey, PersistentDataType.INTEGER, cardLines.size());
+        // Luu theo khoa rieng cua tung trigger
+        NamespacedKey triggerIdKey = new NamespacedKey(plugin, safeTrigger.getPdcIdKey());
+        NamespacedKey triggerStarKey = new NamespacedKey(plugin, safeTrigger.getPdcStarKey());
+        meta.getPersistentDataContainer().set(triggerIdKey, PersistentDataType.STRING, type.getConfigKey());
+        meta.getPersistentDataContainer().set(triggerStarKey, PersistentDataType.INTEGER, clampedStars);
+
+        // Dong bo khoa legacy cho RIGHT_CLICK de tuong thich nguoc
+        if (safeTrigger == SkillTrigger.RIGHT_CLICK) {
+            meta.getPersistentDataContainer().set(skillItemKey, PersistentDataType.STRING, type.getConfigKey());
+            meta.getPersistentDataContainer().set(skillStarKey, PersistentDataType.INTEGER, clampedStars);
+            meta.getPersistentDataContainer().set(skillLoreLinesKey, PersistentDataType.INTEGER, cardLines.size());
+        }
 
         for (String line : cardLines) {
             newLore.add(config.formatCardLine(line));
@@ -141,25 +164,67 @@ public final class SkillManager {
         held.setItemMeta(meta);
         player.getInventory().setItemInMainHand(held);
         player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.0f, 1.25f);
-        player.sendMessage(config.formatMessage("bound-success", Map.of("skill", name + " (" + clampedStars + "★)")));
+        player.sendMessage(config.formatMessage("bound-success", Map.of("skill", name + " (" + clampedStars + "★ · " + safeTrigger.getDisplayLabel() + ")")));
         return true;
     }
 
     public boolean unbindSkillFromHeldWeapon(Player player) {
+        return unbindSkillFromHeldWeapon(player, null);
+    }
+
+    public boolean unbindSkillFromHeldWeapon(Player player, SkillTrigger trigger) {
         ItemStack held = player.getInventory().getItemInMainHand();
-        if (held.getType().isAir() || getSkillFromItem(held) == null) {
+        if (held.getType().isAir()) {
             player.sendMessage(config.formatMessage("no-bound-skill", Map.of()));
             return false;
         }
-
         ItemMeta meta = held.getItemMeta();
         if (meta == null) {
             return false;
         }
-        meta.getPersistentDataContainer().remove(skillItemKey);
-        meta.getPersistentDataContainer().remove(skillStarKey);
-        meta.getPersistentDataContainer().remove(skillLoreLinesKey);
-        meta.lore(stripSkillLore(meta.lore()));
+
+        boolean removedAny = false;
+        if (trigger == null) {
+            for (SkillTrigger t : SkillTrigger.values()) {
+                NamespacedKey idKey = new NamespacedKey(plugin, t.getPdcIdKey());
+                NamespacedKey starKey = new NamespacedKey(plugin, t.getPdcStarKey());
+                if (meta.getPersistentDataContainer().has(idKey, PersistentDataType.STRING)) {
+                    removedAny = true;
+                }
+                meta.getPersistentDataContainer().remove(idKey);
+                meta.getPersistentDataContainer().remove(starKey);
+            }
+            if (meta.getPersistentDataContainer().has(skillItemKey, PersistentDataType.STRING)) {
+                removedAny = true;
+            }
+            meta.getPersistentDataContainer().remove(skillItemKey);
+            meta.getPersistentDataContainer().remove(skillStarKey);
+            meta.getPersistentDataContainer().remove(skillLoreLinesKey);
+            meta.lore(stripSkillLoreForTrigger(meta.lore(), null));
+        } else {
+            NamespacedKey idKey = new NamespacedKey(plugin, trigger.getPdcIdKey());
+            NamespacedKey starKey = new NamespacedKey(plugin, trigger.getPdcStarKey());
+            if (meta.getPersistentDataContainer().has(idKey, PersistentDataType.STRING)) {
+                removedAny = true;
+            }
+            meta.getPersistentDataContainer().remove(idKey);
+            meta.getPersistentDataContainer().remove(starKey);
+            if (trigger == SkillTrigger.RIGHT_CLICK) {
+                if (meta.getPersistentDataContainer().has(skillItemKey, PersistentDataType.STRING)) {
+                    removedAny = true;
+                }
+                meta.getPersistentDataContainer().remove(skillItemKey);
+                meta.getPersistentDataContainer().remove(skillStarKey);
+                meta.getPersistentDataContainer().remove(skillLoreLinesKey);
+            }
+            meta.lore(stripSkillLoreForTrigger(meta.lore(), trigger));
+        }
+
+        if (!removedAny) {
+            player.sendMessage(config.formatMessage("no-bound-skill", Map.of()));
+            return false;
+        }
+
         held.setItemMeta(meta);
         player.getInventory().setItemInMainHand(held);
         player.playSound(player.getLocation(), Sound.BLOCK_GRINDSTONE_USE, 0.9f, 1.1f);
@@ -167,7 +232,7 @@ public final class SkillManager {
         return true;
     }
 
-    private List<Component> stripSkillLore(List<Component> existingLore) {
+    private List<Component> stripSkillLoreForTrigger(List<Component> existingLore, SkillTrigger targetTrigger) {
         List<Component> clean = new ArrayList<>();
         if (existingLore == null) {
             return clean;
@@ -178,7 +243,9 @@ public final class SkillManager {
         int cardSkipLeft = 0;
         for (Component line : existingLore) {
             String text = plain.serialize(line);
-            if (text.contains(LORE_MARKER)) {
+            boolean removeAll = (targetTrigger == null);
+
+            if (text.contains(LORE_MARKER) && (removeAll || targetTrigger == SkillTrigger.RIGHT_CLICK)) {
                 skippingLegacy = true;
                 skippingCard = false;
                 continue;
@@ -188,7 +255,26 @@ public final class SkillManager {
             }
             skippingLegacy = false;
 
-            if (text.contains(CARD_MARKER)) {
+            boolean matchesCardHeader = false;
+            if (removeAll) {
+                if (text.contains(CARD_MARKER)) {
+                    matchesCardHeader = true;
+                } else {
+                    for (SkillTrigger t : SkillTrigger.values()) {
+                        if (text.contains(t.getBadge())) {
+                            matchesCardHeader = true;
+                            break;
+                        }
+                    }
+                }
+            } else {
+                if (text.contains(targetTrigger.getBadge())
+                        || (targetTrigger == SkillTrigger.RIGHT_CLICK && text.contains(CARD_MARKER))) {
+                    matchesCardHeader = true;
+                }
+            }
+
+            if (matchesCardHeader) {
                 skippingCard = true;
                 cardSkipLeft = 4;
                 continue;
@@ -270,6 +356,9 @@ public final class SkillManager {
             case HO_DEN -> hoDenSkill.cast(player, trackedDisplays);
             case SA_MAC_THAN_THU -> saMacSkill.cast(player, trackedDisplays);
             case HAO_HOA -> haoHoaSkill.cast(player, trackedDisplays);
+            case QUY_CAO -> quyCaoSkill.cast(player, trackedDisplays);
+            case LONG_KICH -> longKichSkill.cast(player, trackedDisplays);
+            case MUA_SAO_BANG -> muaSaoBangSkill.cast(player, trackedDisplays);
         };
 
         if (success) {
@@ -281,18 +370,36 @@ public final class SkillManager {
     }
 
     public SkillType getSkillFromItem(ItemStack item) {
+        return getSkillFromItem(item, SkillTrigger.RIGHT_CLICK);
+    }
+
+    public SkillType getSkillFromItem(ItemStack item, SkillTrigger trigger) {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
             return null;
         }
-        String key = item.getItemMeta().getPersistentDataContainer().get(skillItemKey, PersistentDataType.STRING);
+        SkillTrigger safeTrigger = trigger == null ? SkillTrigger.RIGHT_CLICK : trigger;
+        NamespacedKey idKey = new NamespacedKey(plugin, safeTrigger.getPdcIdKey());
+        String key = item.getItemMeta().getPersistentDataContainer().get(idKey, PersistentDataType.STRING);
+        if (key == null && safeTrigger == SkillTrigger.RIGHT_CLICK) {
+            key = item.getItemMeta().getPersistentDataContainer().get(skillItemKey, PersistentDataType.STRING);
+        }
         return key == null ? null : SkillType.fromInput(key);
     }
 
     public int getStarsFromItem(ItemStack item) {
+        return getStarsFromItem(item, SkillTrigger.RIGHT_CLICK);
+    }
+
+    public int getStarsFromItem(ItemStack item, SkillTrigger trigger) {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
             return 1;
         }
-        Integer stars = item.getItemMeta().getPersistentDataContainer().get(skillStarKey, PersistentDataType.INTEGER);
+        SkillTrigger safeTrigger = trigger == null ? SkillTrigger.RIGHT_CLICK : trigger;
+        NamespacedKey starKey = new NamespacedKey(plugin, safeTrigger.getPdcStarKey());
+        Integer stars = item.getItemMeta().getPersistentDataContainer().get(starKey, PersistentDataType.INTEGER);
+        if (stars == null && safeTrigger == SkillTrigger.RIGHT_CLICK) {
+            stars = item.getItemMeta().getPersistentDataContainer().get(skillStarKey, PersistentDataType.INTEGER);
+        }
         return stars == null ? 1 : config.clampStars(stars);
     }
 

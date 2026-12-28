@@ -66,13 +66,12 @@ public final class ThienDaoGiangLamSkill {
         World world = targetLoc.getWorld();
         Location skyLoc = targetLoc.clone().add(0, spawnHeight, 0);
 
-        // Dung 2 mat kiem vang cheo nhau 90 do de nhin goc nao cung thay thanh kiem 3D cam thang dung xuong dat.
-        // Trong ItemDisplayTransform.FIXED, mui GOLDEN_SWORD nam o goc tren-trai (+135 do),
-        // nen rotateZ(+135 do) dua mui kiem chuc thang xuong truc -Y va chuoi kiem huong len +Y.
-        ItemDisplay swordPlaneA = spawnVerticalGoldenSword(world, skyLoc, scale, 0f);
-        ItemDisplay swordPlaneB = spawnVerticalGoldenSword(world, skyLoc, scale, 90f);
-        trackedDisplays.add(swordPlaneA);
-        trackedDisplays.add(swordPlaneB);
+        // Chi dung 1 cay kiem vang duy nhat (ItemDisplayTransform.NONE).
+        // Trong khong gian goc cua GOLDEN_SWORD, mui kiem nam o goc tren-phai (+45 do),
+        // nen rotateZ(-135 do) dua mui kiem cam THANG DUNG xuong truc -Y (chuoi huong len +Y).
+        final float facingYawDeg = -caster.getLocation().getYaw();
+        final ItemDisplay sword = spawnVerticalGoldenSword(world, skyLoc, scale, facingYawDeg);
+        trackedDisplays.add(sword);
 
         world.playSound(targetLoc, Sound.BLOCK_BELL_RESONATE, volume, 0.7f);
         world.playSound(skyLoc, Sound.ITEM_TRIDENT_THUNDER, volume, 0.85f);
@@ -80,7 +79,7 @@ public final class ThienDaoGiangLamSkill {
         Particle.DustOptions goldDust = new Particle.DustOptions(Color.fromRGB(245, 158, 11), 1.6f);
         double fallPerTick = fallSpeed / 20.0;
         // Chieu sau cam mui kiem xuong mat dat de trong nhu thanh kiem khong lo cam chat xuong nen
-        double plantedY = targetLoc.getY() + (scale * 0.28);
+        double plantedY = targetLoc.getY() + (scale * 0.40);
 
         new BukkitRunnable() {
             int tick = 0;
@@ -91,7 +90,7 @@ public final class ThienDaoGiangLamSkill {
             @Override
             public void run() {
                 tick++;
-                if (!swordPlaneA.isValid() && !swordPlaneB.isValid()) {
+                if (!sword.isValid()) {
                     cleanup();
                     cancel();
                     return;
@@ -123,8 +122,7 @@ public final class ThienDaoGiangLamSkill {
                         triggerImpact(world, caster, targetLoc, damageRadius, damage, density, volume, goldDust);
                     }
                     Location nextLoc = new Location(world, targetLoc.getX(), currentY, targetLoc.getZ());
-                    if (swordPlaneA.isValid()) swordPlaneA.teleport(nextLoc);
-                    if (swordPlaneB.isValid()) swordPlaneB.teleport(nextLoc);
+                    if (sword.isValid()) sword.teleport(nextLoc);
                     world.spawnParticle(Particle.FLAME, nextLoc, Math.max(2, (int) (6 * density)), 0.5, 1.5, 0.5, 0.04);
                 } else {
                     lingerTicks++;
@@ -137,10 +135,8 @@ public final class ThienDaoGiangLamSkill {
             }
 
             private void cleanup() {
-                if (swordPlaneA.isValid()) swordPlaneA.remove();
-                if (swordPlaneB.isValid()) swordPlaneB.remove();
-                trackedDisplays.remove(swordPlaneA);
-                trackedDisplays.remove(swordPlaneB);
+                if (sword.isValid()) sword.remove();
+                trackedDisplays.remove(sword);
             }
         }.runTaskTimer(plugin, 1L, 1L);
 
@@ -150,13 +146,13 @@ public final class ThienDaoGiangLamSkill {
     private ItemDisplay spawnVerticalGoldenSword(World world, Location loc, float scale, float yawDeg) {
         return world.spawn(loc, ItemDisplay.class, entity -> {
             entity.setItemStack(new ItemStack(Material.GOLDEN_SWORD));
-            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             entity.setBillboard(Display.Billboard.FIXED);
             entity.setBrightness(new Display.Brightness(15, 15));
             entity.setPersistent(false);
             Quaternionf leftRot = new Quaternionf()
                     .rotateY((float) Math.toRadians(yawDeg))
-                    .rotateZ((float) Math.toRadians(135.0));
+                    .rotateZ((float) Math.toRadians(-135.0));
             entity.setTransformation(new Transformation(
                     new Vector3f(0f, 0f, 0f),
                     leftRot,

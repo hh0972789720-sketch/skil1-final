@@ -4,6 +4,7 @@ import vn.cavoi.ultimateskills.gui.SkillGuiManager;
 import vn.cavoi.ultimateskills.manager.ConfigManager;
 import vn.cavoi.ultimateskills.manager.CooldownManager;
 import vn.cavoi.ultimateskills.manager.SkillManager;
+import vn.cavoi.ultimateskills.model.SkillTrigger;
 import vn.cavoi.ultimateskills.model.SkillType;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -19,9 +20,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Lenh chinh: /skill <ten skill> [1-5]
- * - Gan skill (1-5 sao, sao cang cao damage cang manh) vao bat ky vat pham nao dang cam tren tay chinh (tru tay trong).
- * - Chi dung chuot phai voi vat pham da gan skill de kich hoat.
+ * Lenh chinh: /skill <ten skill> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai]
+ * - Gan toi da 4 skill khac nhau len cung 1 vat pham theo 4 kieu kich hoat!
+ * - Sao cang cao (1-5), sat thuong cang manh.
  */
 public final class SkillCommand implements CommandExecutor, TabCompleter {
     private final ConfigManager config;
@@ -49,43 +50,72 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase();
 
-        // /skill remove -> go ky nang khoi vat pham dang cam tren tay
+        // /skill remove [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai]
         if (sub.equals("remove") || sub.equals("clear") || sub.equals("unbind")) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage("Chi nguoi choi moi co the go skill khoi vat pham!");
                 return true;
             }
-            skills.unbindSkillFromHeldWeapon(player);
+            SkillTrigger targetTrigger = null;
+            if (args.length >= 2) {
+                targetTrigger = SkillTrigger.fromInput(args[1]);
+                if (targetTrigger == null) {
+                    sender.sendMessage(config.formatRaw("&cKiểu kích hoạt không hợp lệ! Dùng: &fchuotphai | chuottrai | ngoichuotphai | ngoichuottrai"));
+                    return true;
+                }
+            }
+            skills.unbindSkillFromHeldWeapon(player, targetTrigger);
             return true;
         }
 
-        // /skill <ten skill> [1-5] -> gan ky nang vao bat ky vat pham nao dang cam tren tay
+        // /skill <ten skill> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai]
         SkillType directSkill = SkillType.fromInput(sub);
         if (directSkill != null) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("Chi nguoi choi moi co the dung /skill <ten skill> [1-5] de gan vao vat pham!");
+                sender.sendMessage("Chi nguoi choi moi co the dung /skill <ten skill> [1-5] [kieu] de gan vao vat pham!");
                 return true;
             }
             int stars = 1;
+            SkillTrigger trigger = SkillTrigger.RIGHT_CLICK;
+
             if (args.length >= 2) {
-                try {
-                    stars = Integer.parseInt(args[1]);
-                } catch (NumberFormatException ex) {
-                    sender.sendMessage(config.formatRaw("&cCấp sao không hợp lệ! Dùng: &f/skill " + directSkill.getCommandAlias() + " <1-5>"));
-                    return true;
-                }
-                if (stars < 1 || stars > 5) {
-                    sender.sendMessage(config.formatRaw("&cCấp sao chỉ từ &e1&c đến &e5&c! Dùng: &f/skill " + directSkill.getCommandAlias() + " <1-5>"));
-                    return true;
+                SkillTrigger secondAsTrigger = SkillTrigger.fromInput(args[1]);
+                if (secondAsTrigger != null) {
+                    trigger = secondAsTrigger;
+                } else {
+                    try {
+                        stars = Integer.parseInt(args[1]);
+                    } catch (NumberFormatException ex) {
+                        sender.sendMessage(config.formatRaw("&cCấp sao không hợp lệ! Dùng: &f/skill " + directSkill.getCommandAlias() + " <1-5> [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai]"));
+                        return true;
+                    }
+                    if (stars < 1 || stars > 5) {
+                        sender.sendMessage(config.formatRaw("&cCấp sao chỉ từ &e1&c đến &e5&c! Dùng: &f/skill " + directSkill.getCommandAlias() + " <1-5> [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai]"));
+                        return true;
+                    }
                 }
             }
-            skills.bindSkillToHeldWeapon(player, directSkill, stars);
+
+            if (args.length >= 3) {
+                StringBuilder joinTrigger = new StringBuilder();
+                for (int i = 2; i < args.length; i++) {
+                    joinTrigger.append(args[i]);
+                }
+                SkillTrigger parsedTrigger = SkillTrigger.fromInput(joinTrigger.toString());
+                if (parsedTrigger == null) {
+                    sender.sendMessage(config.formatRaw("&cKiểu kích hoạt không hợp lệ! Chọn: &fchuotphai | chuottrai | ngoichuotphai | ngoichuottrai"));
+                    return true;
+                }
+                trigger = parsedTrigger;
+            }
+
+            skills.bindSkillToHeldWeapon(player, directSkill, stars, trigger);
             return true;
         }
 
         // Cac lenh quan tri
         if (!sender.hasPermission("cavoi.admin")) {
-            sender.sendMessage(config.formatRaw("&cSai ten ky nang! Dung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo> [1-5]"));
+            sender.sendMessage(config.formatRaw("&cSai ten ky nang! Dung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|kon> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai]"));
             return true;
         }
 
@@ -107,7 +137,7 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
             }
             case "toggle" -> {
                 if (args.length < 2) {
-                    sender.sendMessage("Dung: /skill toggle <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo>");
+                    sender.sendMessage("Dung: /skill toggle <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|kon>");
                     return true;
                 }
                 SkillType type = SkillType.fromInput(args[1]);
@@ -121,7 +151,7 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             default -> {
-                sender.sendMessage(config.formatRaw("&eDung: &f/skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo> [1-5] &7| remove | gui | reload | toggle | resetcd"));
+                sender.sendMessage(config.formatRaw("&eDung: &f/skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai] &7| remove [kieu] | gui | reload | toggle | resetcd"));
                 return true;
             }
         }
@@ -151,9 +181,15 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
                 }
                 return list;
             }
-            if (SkillType.fromInput(args[0]) != null) {
-                return List.of("1", "2", "3", "4", "5");
+            if (args[0].equalsIgnoreCase("remove") || args[0].equalsIgnoreCase("clear") || args[0].equalsIgnoreCase("unbind")) {
+                return List.of("chuotphai", "chuottrai", "ngoichuotphai", "ngoichuottrai");
             }
+            if (SkillType.fromInput(args[0]) != null) {
+                return List.of("1", "2", "3", "4", "5", "chuotphai", "chuottrai", "ngoichuotphai", "ngoichuottrai");
+            }
+        }
+        if (args.length == 3 && SkillType.fromInput(args[0]) != null) {
+            return List.of("chuotphai", "chuottrai", "ngoichuotphai", "ngoichuottrai");
         }
         return List.of();
     }

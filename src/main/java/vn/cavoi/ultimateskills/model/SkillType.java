@@ -16,7 +16,10 @@ public enum SkillType {
     THIEN_THACH_GIOI("thien_thach_gioi", "thienthach", "Thiên Thạch Giới", Material.MAGMA_BLOCK, "cavoi.skill.thienthach"),
     HO_DEN("ho_den", "hoden", "Hố Đen", Material.OBSIDIAN, "cavoi.skill.hoden"),
     SA_MAC_THAN_THU("sa_mac_than_thu", "bijan", "Sa Mạc Thần Thú", Material.CHISELED_SANDSTONE, "cavoi.skill.bijan"),
-    HAO_HOA("hao_hoa", "flo", "Hào Hoa", Material.PINK_TULIP, "cavoi.skill.flo");
+    HAO_HOA("hao_hoa", "flo", "Hào Hoa", Material.PINK_TULIP, "cavoi.skill.flo"),
+    QUY_CAO("quy_cao", "kon", "Quỷ Cáo", Material.BONE_BLOCK, "cavoi.skill.kon"),
+    LONG_KICH("long_kich", "longkich", "Long Kích", Material.TRIDENT, "cavoi.skill.longkich"),
+    MUA_SAO_BANG("mua_sao_bang", "saobang", "Mưa Sao Băng", Material.NETHER_STAR, "cavoi.skill.saobang");
 
     private final String configKey;
     private final String commandAlias;
@@ -73,10 +76,13 @@ public enum SkillType {
             case "phucmangutrutu", "phucma", "ngutrutu", "trutu", "shrine", "malevolent", "sukuna", "pm", "diemma", "enmaten" -> PHUC_MA_NGU_TRU_TU;
             case "tethien", "tethiendaithanh", "nhuy", "kimcobong", "wukong", "monkey", "gay", "gaytethien", "bong" -> TE_THIEN;
             case "tethien2", "tt2", "tethienv2", "gay2", "gaylon", "khonglo", "ruyi2", "kimcobong2" -> TE_THIEN_2;
-            case "thienthach", "thienthachgioi", "meteor", "magma", "macma", "saobang", "ttg" -> THIEN_THACH_GIOI;
+            case "thienthach", "thienthachgioi", "meteor", "magma", "macma", "ttg" -> THIEN_THACH_GIOI;
             case "hoden", "blackhole", "hole", "hd", "vutru", "hacdien", "hohacdien", "singular" -> HO_DEN;
             case "bijan", "samac", "samacthanthu", "xebuyt", "bus", "smtt", "camel", "lacda" -> SA_MAC_THAN_THU;
             case "flo", "florentino", "haohoa", "nemhoa", "hoa", "flower", "muaflo" -> HAO_HOA;
+            case "kon", "fox", "quycao", "kitsune", "aki", "chainsaw", "cao", "soi", "quysoi" -> QUY_CAO;
+            case "longkich", "trieuvan", "zhaoyun", "lk", "nhaythuong", "cuoitrieuvan", "dragonthrust" -> LONG_KICH;
+            case "saobang", "muasaobang", "starfall", "starshower", "msb", "sao", "comet" -> MUA_SAO_BANG;
             default -> null;
         };
     }

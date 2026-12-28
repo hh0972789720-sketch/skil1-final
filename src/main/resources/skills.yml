@@ -1,13 +1,13 @@
 # ======================================================
-#  Ca Voi Ultimate Skills - Cau hinh chi tiet 11 ky nang
-#  Gan vao bat ky vat pham nao bang lenh: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo> [1-5]
+#  Ca Voi Ultimate Skills - Cau hinh chi tiet 14 ky nang
+#  Gan vao bat ky vat pham nao bang lenh: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo|kon|longkich|saobang> [1-5] [kieu]
 #  Cap sao 1-5: 1*=1.00x | 2*=1.35x | 3*=1.75x | 4*=2.20x | 5*=2.80x sat thuong
-#  Kich hoat: Chuot phai voi vat pham da gan skill
+#  Kich hoat: chuotphai | chuottrai | ngoichuotphai | ngoichuottrai
 # ======================================================
 
 skills:
   van_kiem_quy_tong:
-    enabled: false
+    enabled: true
     command-alias: "vankiem"
     display-name: "Vạn Kiếm Quy Tông"
     permission: "cavoi.skill.vankiem"
@@ -201,8 +201,9 @@ skills:
     command-alias: "flo"
     display-name: "Hào Hoa"
     permission: "cavoi.skill.flo"
-    cooldown: 18
+    cooldown: 10
     # Nem hoa lam choang muc tieu, roi 3 bong hoa de luot mua chem lien hoan (Flo)
+    # Nhat du 3 bong hoa giam cooldown di cooldown-reduce-on-full-combo giay (mac dinh 3s)
     damage: 10
     throw-range: 18
     flower-radius: 3.8
@@ -210,5 +211,54 @@ skills:
     slash-damage: 12
     stun-seconds: 1.2
     heal-per-flower: 2
+    cooldown-reduce-on-full-combo: 3
     particle-density: 1.35
+    sound-volume: 1
+
+  quy_cao:
+    enabled: true
+    command-alias: "kon"
+    display-name: "Quỷ Cáo"
+    permission: "cavoi.skill.kon"
+    cooldown: 32
+    # Trieu hoi dau Quy Cao (Kon!) khong lo ngoam gon muc tieu
+    damage: 30
+    target-range: 24
+    bite-radius: 4.5
+    head-scale: 2.15
+    stun-seconds: 1.5
+    bleed-seconds: 4
+    particle-density: 1.35
+    sound-volume: 1
+
+  long_kich:
+    enabled: true
+    command-alias: "longkich"
+    display-name: "Long Kích"
+    permission: "cavoi.skill.longkich"
+    cooldown: 14
+    # Bay len 4 khoi roi tiep dat: trung muc tieu = x2 sat thuong vat ly, hut = khong co hieu ung gi
+    damage: 14
+    jump-height: 4
+    dash-distance: 6.5
+    hit-radius: 3.4
+    knockup-strength: 0.65
+    particle-density: 1.25
+    sound-volume: 1
+
+  mua_sao_bang:
+    enabled: true
+    command-alias: "saobang"
+    display-name: "Mưa Sao Băng"
+    permission: "cavoi.skill.saobang"
+    cooldown: 26
+    # Mua sao bang cheo troi xanh bang, vang kim & tim trang
+    damage: 16
+    target-range: 26
+    area-radius: 8.5
+    star-count: 16
+    spawn-height: 24
+    fall-speed: 2.3
+    star-scale: 0.95
+    particle-density: 1.3
     sound-volume: 1

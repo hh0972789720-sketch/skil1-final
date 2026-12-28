@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SkillGuiManager {
-    private static final int[] SKILL_SLOTS = {9, 10, 11, 12, 13, 14, 15, 16, 17, 4, 5};
+    private static final int[] SKILL_SLOTS = {9, 10, 11, 12, 13, 14, 15, 16, 17, 4, 5, 6, 3, 7};
 
     private final ConfigManager config;
     private final CooldownManager cooldowns;
@@ -43,7 +43,7 @@ public final class SkillGuiManager {
         }
 
         SkillType[] values = SkillType.values();
-        for (int i = 0; i < values.length; i++) {
+        for (int i = 0; i < Math.min(values.length, SKILL_SLOTS.length); i++) {
             SkillType type = values[i];
             boolean enabled = config.isSkillEnabled(type);
             double cd = config.getDouble(type, "cooldown", 30.0);
@@ -60,7 +60,7 @@ public final class SkillGuiManager {
             if (remaining > 0) {
                 lore.add("&7Đang hồi: &e" + remaining + "s");
             }
-            lore.add("&7Lệnh gắn 1-5★: &b/skill " + type.getCommandAlias() + " <1-5>");
+            lore.add("&7Lệnh gắn 1-5★: &b/skill " + type.getCommandAlias() + " <1-5> [kiểu]");
             lore.add("&eClick trái: &fGắn 1★ vào vật phẩm đang cầm");
             if (player.hasPermission("cavoi.admin")) {
                 lore.add("&6Shift + Click: &fBật / Tắt kỹ năng");

@@ -368,42 +368,140 @@ public final class PhucMaNguTruTuSkill {
             List<BlockDisplay> all,
             List<BlockDisplay> eyes
     ) {
-        // Be da den & do tham
-        all.add(spawnShrinePart(world, base.clone().add(0, 0.6, 0), Material.POLISHED_BLACKSTONE_BRICKS, 5.2f, 1.2f, 4.4f, yawRad));
-        all.add(spawnShrinePart(world, base.clone().add(0, 1.35, 0), Material.RED_NETHER_BRICKS, 4.2f, 0.45f, 3.6f, yawRad));
+        // 1. Be da bac thang 3 lop (Phuc Ma Ngu Tru Tu)
+        all.add(spawnShrinePart(world, base.clone().add(0, 0.45, 0), Material.POLISHED_BLACKSTONE_BRICKS, 7.2f, 0.9f, 5.8f, yawRad));
+        all.add(spawnShrinePart(world, base.clone().add(0, 1.15, 0), Material.BLACKSTONE, 5.8f, 0.55f, 4.6f, yawRad));
+        all.add(spawnShrinePart(world, base.clone().add(0, 1.58, 0), Material.RED_NETHER_BRICKS, 4.6f, 0.42f, 3.7f, yawRad));
 
-        // 4 cot kham tho do den
-        double[] px = {-1.65, 1.65};
-        double[] pz = {-1.25, 1.25};
-        for (double x : px) {
-            for (double z : pz) {
-                Location col = base.clone().add(rightDir.clone().multiply(x)).add(lookDir.clone().multiply(z)).add(0, 3.2, 0);
-                all.add(spawnShrinePart(world, col, Material.CRIMSON_HYPHAE, 0.68f, 3.8f, 0.68f, yawRad));
-            }
+        // 2. Vanh dau lau / xuong trang quanh chan be
+        double[][] skullOffsets = {
+                {-2.8, 1.05, 2.35}, {-1.6, 1.05, 2.55}, {0.0, 1.05, 2.6}, {1.6, 1.05, 2.55}, {2.8, 1.05, 2.35},
+                {-3.15, 1.05, 1.1}, {-3.15, 1.05, -0.5}, {-2.8, 1.05, -2.1},
+                {3.15, 1.05, 1.1}, {3.15, 1.05, -0.5}, {2.8, 1.05, -2.1},
+                {-1.3, 1.05, -2.45}, {0.0, 1.05, -2.5}, {1.3, 1.05, -2.45},
+                // Dong xuong o 4 goc be
+                {-2.4, 1.58, 1.85}, {2.4, 1.58, 1.85}, {-2.4, 1.58, -1.75}, {2.4, 1.58, -1.75}
+        };
+        for (int i = 0; i < skullOffsets.length; i++) {
+            double[] s = skullOffsets[i];
+            Location skullLoc = base.clone()
+                    .add(rightDir.clone().multiply(s[0]))
+                    .add(lookDir.clone().multiply(s[2]))
+                    .add(0, s[1], 0);
+            float tilt = (i % 2 == 0 ? 0.14f : -0.14f);
+            all.add(spawnShrinePartRot(world, skullLoc, Material.BONE_BLOCK, 0.56f, 0.56f, 0.56f, yawRad + tilt, 0.08f, tilt * 0.5f));
         }
 
-        // Mieng quy / loi kham tho phat sang do ruc
-        Location maw = base.clone().add(lookDir.clone().multiply(0.5)).add(0, 2.75, 0);
-        all.add(spawnShrinePart(world, maw, Material.NETHER_WART_BLOCK, 2.4f, 2.2f, 1.6f, yawRad));
-        BlockDisplay coreGlow = spawnShrinePart(world, maw.clone().add(lookDir.clone().multiply(0.6)), Material.SHROOMLIGHT, 1.2f, 0.9f, 0.6f, yawRad);
+        // 3. 4 cot do tham mo rong tao khong gian thong thoang + chan/dau cot den
+        double[] px = {-1.85, 1.85};
+        double[] pz = {-1.35, 1.35};
+        for (double x : px) {
+            for (double z : pz) {
+                Location colBase = base.clone().add(rightDir.clone().multiply(x)).add(lookDir.clone().multiply(z));
+                all.add(spawnShrinePart(world, colBase.clone().add(0, 1.98, 0), Material.POLISHED_BLACKSTONE_BRICKS, 0.86f, 0.42f, 0.86f, yawRad));
+                all.add(spawnShrinePart(world, colBase.clone().add(0, 3.65, 0), Material.CRIMSON_HYPHAE, 0.62f, 3.1f, 0.62f, yawRad));
+                all.add(spawnShrinePart(world, colBase.clone().add(0, 5.05, 0), Material.POLISHED_BLACKSTONE_BRICKS, 0.84f, 0.36f, 0.84f, yawRad));
+            }
+        }
+        // Thanh xa ngang truoc & sau
+        all.add(spawnShrinePart(world, base.clone().add(lookDir.clone().multiply(1.35)).add(0, 4.95, 0), Material.RED_NETHER_BRICKS, 4.5f, 0.42f, 0.48f, yawRad));
+        all.add(spawnShrinePart(world, base.clone().add(lookDir.clone().multiply(-1.35)).add(0, 4.95, 0), Material.RED_NETHER_BRICKS, 4.5f, 0.42f, 0.48f, yawRad));
+
+        // 4. Mieng quy khong lo ha rong o giua kham tho
+        Location mawCenter = base.clone().add(lookDir.clone().multiply(0.18)).add(0, 3.1, 0);
+        // Hong den sau tham
+        all.add(spawnShrinePart(world, mawCenter.clone().add(lookDir.clone().multiply(-0.25)), Material.BLACK_CONCRETE, 2.75f, 2.35f, 1.15f, yawRad));
+        // Loi do phat sang ben trong hong
+        BlockDisplay coreGlow = spawnShrinePart(world, mawCenter.clone().add(lookDir.clone().multiply(0.18)), Material.REDSTONE_BLOCK, 1.25f, 0.82f, 0.42f, yawRad);
         all.add(coreGlow);
         eyes.add(coreGlow);
-
-        // Mai cong 2 tang kieu chua Phat giao bien dang + sung xuong
-        all.add(spawnShrinePart(world, base.clone().add(0, 5.2, 0), Material.BLACKSTONE, 6.2f, 0.65f, 5.2f, yawRad));
-        all.add(spawnShrinePart(world, base.clone().add(0, 5.9, 0), Material.RED_NETHER_BRICKS, 4.8f, 0.7f, 3.9f, yawRad));
-        all.add(spawnShrinePart(world, base.clone().add(0, 6.65, 0), Material.BLACKSTONE, 3.4f, 0.65f, 2.8f, yawRad));
-        all.add(spawnShrinePart(world, base.clone().add(0, 7.35, 0), Material.RED_NETHER_BRICKS, 1.6f, 0.85f, 1.6f, yawRad));
-
-        // Sung / dau hoi xuong bien dang & mat do
+        // Vanh moi / nuou do tham tren & duoi & 2 ben ma
+        all.add(spawnShrinePart(world, mawCenter.clone().add(lookDir.clone().multiply(0.45)).add(0, 1.12, 0), Material.RED_NETHER_BRICKS, 2.95f, 0.42f, 0.68f, yawRad));
+        all.add(spawnShrinePart(world, mawCenter.clone().add(lookDir.clone().multiply(0.45)).add(0, -1.08, 0), Material.RED_NETHER_BRICKS, 2.85f, 0.4f, 0.65f, yawRad));
         for (double side : new double[]{-1.0, 1.0}) {
-            Location horn = base.clone().add(rightDir.clone().multiply(side * 3.1)).add(0, 5.75, 0);
-            all.add(spawnShrinePart(world, horn, Material.BONE_BLOCK, 0.7f, 1.15f, 0.7f, yawRad + (float) (side * 0.35)));
-            Location skullEye = base.clone().add(rightDir.clone().multiply(side * 1.15)).add(lookDir.clone().multiply(1.45)).add(0, 3.9, 0);
-            BlockDisplay eye = spawnShrinePart(world, skullEye, Material.REDSTONE_BLOCK, 0.55f, 0.55f, 0.55f, yawRad);
+            Location cheek = mawCenter.clone().add(rightDir.clone().multiply(side * 1.38)).add(lookDir.clone().multiply(0.35));
+            all.add(spawnShrinePart(world, cheek, Material.RED_NETHER_BRICKS, 0.42f, 2.25f, 0.68f, yawRad));
+        }
+        // Rang nanh sac nhon tren & duoi (QUARTZ_BLOCK)
+        double[] fangXs = {-0.95, -0.48, 0.0, 0.48, 0.95};
+        for (int i = 0; i < fangXs.length; i++) {
+            float fx = (float) fangXs[i];
+            float fHeight = (i == 0 || i == 4) ? 0.68f : 0.46f;
+            Location upperFang = mawCenter.clone()
+                    .add(rightDir.clone().multiply(fx))
+                    .add(lookDir.clone().multiply(0.55))
+                    .add(0, 0.92 - fHeight * 0.45, 0);
+            Location lowerFang = mawCenter.clone()
+                    .add(rightDir.clone().multiply(fx))
+                    .add(lookDir.clone().multiply(0.55))
+                    .add(0, -0.88 + fHeight * 0.45, 0);
+            all.add(spawnShrinePart(world, upperFang, Material.QUARTZ_BLOCK, 0.24f, fHeight, 0.28f, yawRad));
+            all.add(spawnShrinePart(world, lowerFang, Material.QUARTZ_BLOCK, 0.24f, fHeight, 0.28f, yawRad));
+        }
+        // Cap mat quy do ruc xech len duoi may den
+        for (double side : new double[]{-1.0, 1.0}) {
+            Location eyeLoc = mawCenter.clone()
+                    .add(rightDir.clone().multiply(side * 0.95))
+                    .add(lookDir.clone().multiply(0.62))
+                    .add(0, 1.55, 0);
+            BlockDisplay eye = spawnShrinePartRot(world, eyeLoc, Material.REDSTONE_BLOCK, 0.62f, 0.34f, 0.32f, yawRad, 0f, (float) (-side * 0.26));
             all.add(eye);
             eyes.add(eye);
         }
+
+        // 5. Mai pagoda 2 tang CONG VUT (ngoi den xam DEEPSLATE_TILES + vien do RED_NETHER_BRICKS)
+        // --- Tang 1 ---
+        all.add(spawnShrinePart(world, base.clone().add(0, 5.25, 0), Material.RED_NETHER_BRICKS, 5.6f, 0.34f, 4.4f, yawRad));
+        all.add(spawnShrinePart(world, base.clone().add(0, 5.65, 0), Material.DEEPSLATE_TILES, 5.2f, 0.42f, 4.0f, yawRad));
+        // 4 mai doc tang 1 nghieng xuong ra ngoai
+        all.add(spawnShrinePartRot(world, base.clone().add(lookDir.clone().multiply(2.05)).add(0, 5.45, 0), Material.DEEPSLATE_TILES, 6.2f, 0.32f, 1.9f, yawRad, 0.42f, 0f));
+        all.add(spawnShrinePartRot(world, base.clone().add(lookDir.clone().multiply(-2.05)).add(0, 5.45, 0), Material.DEEPSLATE_TILES, 6.2f, 0.32f, 1.9f, yawRad, -0.42f, 0f));
+        all.add(spawnShrinePartRot(world, base.clone().add(rightDir.clone().multiply(2.55)).add(0, 5.45, 0), Material.DEEPSLATE_TILES, 1.85f, 0.32f, 5.2f, yawRad, 0f, -0.42f));
+        all.add(spawnShrinePartRot(world, base.clone().add(rightDir.clone().multiply(-2.55)).add(0, 5.45, 0), Material.DEEPSLATE_TILES, 1.85f, 0.32f, 5.2f, yawRad, 0f, 0.42f));
+        // 4 goc mai tang 1 hat cong len + dau xuong
+        for (double sx : new double[]{-1.0, 1.0}) {
+            for (double sz : new double[]{-1.0, 1.0}) {
+                Location eave = base.clone()
+                        .add(rightDir.clone().multiply(sx * 3.45))
+                        .add(lookDir.clone().multiply(sz * 2.8))
+                        .add(0, 5.55, 0);
+                all.add(spawnShrinePartRot(world, eave, Material.POLISHED_BLACKSTONE_BRICKS, 1.45f, 0.3f, 1.15f, yawRad, (float) (-sz * 0.35), (float) (sx * 0.35)));
+                Location tip = eave.clone()
+                        .add(rightDir.clone().multiply(sx * 0.55))
+                        .add(lookDir.clone().multiply(sz * 0.45))
+                        .add(0, 0.45, 0);
+                all.add(spawnShrinePartRot(world, tip, Material.BONE_BLOCK, 0.42f, 0.95f, 0.42f, yawRad, (float) (-sz * 0.45), (float) (sx * 0.45)));
+            }
+        }
+
+        // --- Tang 2 (co den + mai cong tren) ---
+        all.add(spawnShrinePart(world, base.clone().add(0, 6.28, 0), Material.CRIMSON_HYPHAE, 3.6f, 0.9f, 2.7f, yawRad));
+        all.add(spawnShrinePart(world, base.clone().add(0, 6.72, 0), Material.RED_NETHER_BRICKS, 4.1f, 0.32f, 3.1f, yawRad));
+        // 4 mai doc tang 2
+        all.add(spawnShrinePartRot(world, base.clone().add(lookDir.clone().multiply(1.45)).add(0, 7.12, 0), Material.DEEPSLATE_TILES, 4.6f, 0.32f, 1.65f, yawRad, 0.52f, 0f));
+        all.add(spawnShrinePartRot(world, base.clone().add(lookDir.clone().multiply(-1.45)).add(0, 7.12, 0), Material.DEEPSLATE_TILES, 4.6f, 0.32f, 1.65f, yawRad, -0.52f, 0f));
+        all.add(spawnShrinePartRot(world, base.clone().add(rightDir.clone().multiply(1.95)).add(0, 7.05, 0), Material.DEEPSLATE_TILES, 1.45f, 0.32f, 3.4f, yawRad, 0f, -0.46f));
+        all.add(spawnShrinePartRot(world, base.clone().add(rightDir.clone().multiply(-1.95)).add(0, 7.05, 0), Material.DEEPSLATE_TILES, 1.45f, 0.32f, 3.4f, yawRad, 0f, 0.46f));
+        // 4 goc mai tang 2 hat cong len
+        for (double sx : new double[]{-1.0, 1.0}) {
+            for (double sz : new double[]{-1.0, 1.0}) {
+                Location eave2 = base.clone()
+                        .add(rightDir.clone().multiply(sx * 2.55))
+                        .add(lookDir.clone().multiply(sz * 2.0))
+                        .add(0, 7.08, 0);
+                all.add(spawnShrinePartRot(world, eave2, Material.POLISHED_BLACKSTONE_BRICKS, 1.15f, 0.28f, 0.9f, yawRad, (float) (-sz * 0.4), (float) (sx * 0.4)));
+            }
+        }
+
+        // 6. Song noc cong + sung xuong 2 dau + thap dinh
+        all.add(spawnShrinePart(world, base.clone().add(0, 7.72, 0), Material.POLISHED_BLACKSTONE_BRICKS, 4.2f, 0.44f, 0.62f, yawRad));
+        all.add(spawnShrinePart(world, base.clone().add(0, 8.12, 0), Material.RED_NETHER_BRICKS, 3.2f, 0.26f, 0.42f, yawRad));
+        for (double side : new double[]{-1.0, 1.0}) {
+            Location ridgeHorn = base.clone().add(rightDir.clone().multiply(side * 2.2)).add(0, 8.18, 0);
+            all.add(spawnShrinePartRot(world, ridgeHorn, Material.BONE_BLOCK, 0.48f, 1.18f, 0.48f, yawRad, 0f, (float) (-side * 0.45)));
+        }
+        all.add(spawnShrinePart(world, base.clone().add(0, 8.85, 0), Material.RED_NETHER_BRICKS, 0.62f, 1.35f, 0.62f, yawRad));
+        all.add(spawnShrinePart(world, base.clone().add(0, 9.65, 0), Material.BONE_BLOCK, 0.36f, 0.65f, 0.36f, yawRad));
     }
 
     private void buildFleshAltar(
@@ -447,13 +545,30 @@ public final class PhucMaNguTruTuSkill {
             float sz,
             float yawRad
     ) {
+        return spawnShrinePartRot(world, loc, material, sx, sy, sz, yawRad, 0f, 0f);
+    }
+
+    private BlockDisplay spawnShrinePartRot(
+            World world,
+            Location loc,
+            Material material,
+            float sx,
+            float sy,
+            float sz,
+            float yawRad,
+            float pitchRad,
+            float rollRad
+    ) {
         return world.spawn(loc, BlockDisplay.class, entity -> {
             entity.setBlock(material.createBlockData());
             entity.setBrightness(new Display.Brightness(15, 15));
             entity.setPersistent(false);
+            Quaternionf rot = new Quaternionf().rotateY(yawRad).rotateX(pitchRad).rotateZ(rollRad);
+            Vector3f halfOffset = new Vector3f(-sx / 2f, -sy / 2f, -sz / 2f);
+            rot.transform(halfOffset);
             entity.setTransformation(new Transformation(
-                    new Vector3f(-sx / 2f, -sy / 2f, -sz / 2f),
-                    new Quaternionf().rotateY(yawRad),
+                    halfOffset,
+                    rot,
                     new Vector3f(sx, sy, sz),
                     new Quaternionf()
             ));

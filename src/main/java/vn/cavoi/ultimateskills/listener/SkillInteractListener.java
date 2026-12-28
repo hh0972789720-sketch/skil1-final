@@ -4,6 +4,7 @@ import vn.cavoi.ultimateskills.gui.SkillGuiManager;
 import vn.cavoi.ultimateskills.manager.ConfigManager;
 import vn.cavoi.ultimateskills.manager.ProtectionManager;
 import vn.cavoi.ultimateskills.manager.SkillManager;
+import vn.cavoi.ultimateskills.model.SkillTrigger;
 import vn.cavoi.ultimateskills.model.SkillType;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -16,6 +17,8 @@ import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
@@ -27,9 +30,10 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Map;
 
 /**
- * 1. Chi kich hoat ky nang bang chuot phai (ca khong khi lan block) voi vat pham da gan qua /skill.
- *    Dung EventPriority.HIGH + ignoreCancelled = false de Dam bao Vo Luong Khong Su luon ban duoc.
- * 2. Ngan chan moi hanh vi pha block / dat block / no / piston / bucket ben trong khu vuc skill dang kich hoat.
+ * 1. Kich hoat ky nang theo dung 4 kieu da gan tren vat pham:
+ *    chuotphai, chuottrai, ngoichuotphai, ngoichuottrai.
+ * 2. Ho tro ca khi click trai truc tiep vao sinh vat (EntityDamageByEntityEvent).
+ * 3. Ngan chan moi hanh vi pha block / dat block / no / piston / bucket ben trong khu vuc skill dang kich hoat.
  */
 public final class SkillInteractListener implements Listener {
     private final ConfigManager config;
@@ -45,12 +49,14 @@ public final class SkillInteractListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = false)
-    public void onRightClick(PlayerInteractEvent event) {
+    public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) {
             return;
         }
         Action action = event.getAction();
-        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
+        boolean isRight = (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK);
+        boolean isLeft = (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK);
+        if (!isRight && !isLeft) {
             return;
         }
 
@@ -60,11 +66,36 @@ public final class SkillInteractListener implements Listener {
             return;
         }
 
-        SkillType boundSkill = skills.getSkillFromItem(handItem);
+        SkillTrigger trigger = SkillTrigger.fromInteraction(player.isSneaking(), isLeft);
+        SkillType boundSkill = skills.getSkillFromItem(handItem, trigger);
         if (boundSkill == null) {
             return;
         }
-        int boundStars = skills.getStarsFromItem(handItem);
+        int boundStars = skills.getStarsFromItem(handItem, trigger);
+
+        event.setCancelled(true);
+        skills.tryCastBoundSkill(player, boundSkill, boundStars);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onLeftClickEntity(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player player)) {
+            return;
+        }
+        if (event.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
+            return;
+        }
+        ItemStack handItem = player.getInventory().getItemInMainHand();
+        if (handItem.getType().isAir()) {
+            return;
+        }
+
+        SkillTrigger trigger = SkillTrigger.fromInteraction(player.isSneaking(), true);
+        SkillType boundSkill = skills.getSkillFromItem(handItem, trigger);
+        if (boundSkill == null) {
+            return;
+        }
+        int boundStars = skills.getStarsFromItem(handItem, trigger);
 
         event.setCancelled(true);
         skills.tryCastBoundSkill(player, boundSkill, boundStars);

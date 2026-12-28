@@ -3,16 +3,16 @@ version: '1.0.0'
 main: vn.cavoi.ultimateskills.CaVoiUltimateSkills
 api-version: '1.21'
 authors: [CaVoiMC]
-description: He thong 11 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan skill (1-5 sao) vao bat ky vat pham nao bang lenh /skill <ten skill> [1-5] va chuot phai de kich hoat.
+description: He thong 14 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan toi da 4 skill (1-5 sao) vao 1 vat pham bang lenh /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai].
 softdepend:
   - WorldGuard
   - GriefPrevention
 
 commands:
   skill:
-    description: Gan ky nang (1-5 sao) vao vat pham dang cam tren tay hoac mo GUI
+    description: Gan ky nang (1-5 sao) vao vat pham dang cam tren tay theo 4 kieu kich hoat hoac mo GUI
     aliases: [cavoi, skills, cvskill]
-    usage: /skill <vankiem|thiendao|thuctu|voluong|phucma|tethien|tethien2|thienthach|hoden|bijan|flo> [1-5] | remove | gui | reload | toggle | resetcd
+    usage: /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai] | remove [kieu] | gui | reload | toggle | resetcd
     permission: cavoi.use
 
 permissions:
@@ -57,4 +57,13 @@ permissions:
     default: true
   cavoi.skill.flo:
     description: Gan va su dung ky nang Hao Hoa (Florentino nem hoa)
+    default: true
+  cavoi.skill.kon:
+    description: Gan va su dung ky nang Quy Cao (Kon - Chainsaw Man)
+    default: true
+  cavoi.skill.longkich:
+    description: Gan va su dung ky nang Long Kich (Trieu Van - x2 sat thuong vat ly khi dap trung)
+    default: true
+  cavoi.skill.saobang:
+    description: Gan va su dung ky nang Mua Sao Bang (Starfall)
     default: true

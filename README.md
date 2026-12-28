@@ -24,11 +24,16 @@ Plugin kỹ năng tối thượng cho máy chủ **Minecraft Paper 1.21.11** (Ja
 | `/skill hoden [1-5]` | Gắn **Hố Đen** (1–5 sao) |
 | `/skill bijan [1-5]` | Gắn **Sa Mạc Thần Thú** (1–5 sao) |
 | `/skill flo [1-5]` | Gắn **Hào Hoa** (1–5 sao) |
-| `/skill remove` | Gỡ kỹ năng khỏi vật phẩm đang cầm trên tay |
+| `/skill kon [1-5] [kiểu]` | Gắn **Quỷ Cáo** (1–5 sao) |
+| `/skill longkich [1-5] [kiểu]` | Gắn **Long Kích** (1–5 sao) |
+| `/skill saobang [1-5] [kiểu]` | Gắn **Mưa Sao Băng** (1–5 sao) |
+| `/skill remove [kiểu]` | Gỡ kỹ năng khỏi vật phẩm (bỏ trống để gỡ tất cả) |
 | `/skill` hoặc `/skill gui` | Mở GUI 27 ô xem thông số & gắn nhanh vào vật phẩm đang cầm |
 | `/skill reload` | Tải lại `config.yml` và `skills.yml` (Admin) |
 | `/skill toggle <skill>` | Bật/tắt nhanh từng kỹ năng (Admin) |
 | `/skill resetcd [player]` | Xóa cooldown cho người chơi (Admin) |
+
+> **4 kiểu kích hoạt (`[kiểu]`):** `chuotphai` (mặc định), `chuottrai`, `ngoichuotphai`, `ngoichuottrai` — có thể gắn **tối đa 4 kỹ năng khác nhau** trên cùng 1 vật phẩm!
 
 ## Cách Xuất Ra File `.jar` (Cực Nhanh)
 
