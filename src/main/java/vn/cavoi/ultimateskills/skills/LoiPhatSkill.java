@@ -67,9 +67,10 @@ public final class LoiPhatSkill {
         // Tu dam may giong den tren troi
         final List<BlockDisplay> clouds = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
-            double ang = (Math.PI * 2.0 * i) / 6.0;
-            Location cLoc = cloudCenter.clone().add(Math.cos(ang) * 3.0, (i % 2) * 0.8, Math.sin(ang) * 3.0);
-            BlockDisplay cd = world.spawn(cLoc, BlockDisplay.class, d -> {
+         double ang = (Math.PI * 2.0 * i) / 6.0;
+         Location cLoc = cloudCenter.clone().add(Math.cos(ang) * 3.0, (i % 2) * 0.8, Math.sin(ang) * 3.0);
+         final int cloudIndex = i;
+         BlockDisplay cd = world.spawn(cLoc, BlockDisplay.class, d -> {
                 d.setBlock((i % 2 == 0 ? Material.BLACK_CONCRETE : Material.GRAY_CONCRETE).createBlockData());
                 d.setPersistent(false);
                 d.setGravity(false);
