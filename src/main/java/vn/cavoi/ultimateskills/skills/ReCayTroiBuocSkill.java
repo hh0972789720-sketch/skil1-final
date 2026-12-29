@@ -128,7 +128,8 @@ public final class ReCayTroiBuocSkill {
                 double ang = frac * Math.PI * 4.5 + (i % 2 == 0 ? 0.0 : 0.45);
                 double radius = 0.78 + (1.0 - frac) * 0.25;
                 double yOff = 0.12 + frac * rootHeight;
-                Material mat = palette[i % palette.length];
+                final int pieceIndex = i;
+                final Material mat = palette[pieceIndex % palette.length];
                 Location spawnLoc = anchor.clone().add(Math.cos(ang) * radius, 0.0, Math.sin(ang) * radius);
 
                 BlockDisplay bd = world.spawn(spawnLoc, BlockDisplay.class, d -> {
