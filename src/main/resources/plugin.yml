@@ -3,10 +3,12 @@ version: '1.0.0'
 main: vn.cavoi.ultimateskills.CaVoiUltimateSkills
 api-version: '1.21'
 authors: [CaVoiMC]
-description: He thong 15 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan toi da 4 skill (1-5 sao) vao 1 vat pham bang lenh /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai].
+description: He thong 19 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan toi da 4 skill (1-5 sao) vao 1 vat pham bang lenh /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai].
 softdepend:
   - WorldGuard
   - GriefPrevention
+  - ModelEngine
+  - MythicMobs
 
 commands:
   skill:
@@ -15,9 +17,9 @@ commands:
     usage: /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai] | remove [kieu] | gui | reload | toggle | resetcd
     permission: cavoi.use
   skinitem:
-    description: Doi ngoai hinh 3D (skin model) cho vat pham dang cam tren tay
+    description: Doi ngoai hinh 3D (skin model) cho vat pham dang cam tren tay hoac mo GUI
     aliases: [skin, itemskin]
-    usage: /skinitem <tenskin|list|remove>
+    usage: /skinitem <gui|tenskin|list|search|remove>
     permission: cavoi.skinitem
 
 permissions:
@@ -77,4 +79,16 @@ permissions:
     default: true
   cavoi.skill.recay:
     description: Gan va su dung ky nang Moc Don Re Cay Troi Buoc (20x20, troi 10s)
+    default: true
+  cavoi.skill.rasen:
+    description: Gan va su dung ky nang Phong Don Rasenshuriken
+    default: true
+  cavoi.skill.songthan:
+    description: Gan va su dung ky nang Hai Than Song Than
+    default: true
+  cavoi.skill.aoanh:
+    description: Gan va su dung ky nang Ao Anh Phan Than
+    default: true
+  cavoi.skill.loiphat:
+    description: Gan va su dung ky nang Loi Phat (Thor / Enel)
     default: true

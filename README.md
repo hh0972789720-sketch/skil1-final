@@ -29,8 +29,6 @@ Plugin kỹ năng tối thượng cho máy chủ **Minecraft Paper 1.21.11** (Ja
 | `/skill saobang [1-5] [kiểu]` | Gắn **Mưa Sao Băng** (1–5 sao) |
 | `/skill recay [1-5] [kiểu]` | Gắn **Mộc Độn: Rễ Cây Trói Buộc** (1–5 sao, vùng 20×20 trói 10s) |
 | `/skill rasen [1-5] [kiểu]` | Gắn **Phong Độn: Rasenshuriken** (1–5 sao, ném cầu gió nổ lốc xoáy) |
-| `/skill thuylong [1-5] [kiểu]` | Gắn **Thủy Long Quyền** (1–5 sao, rồng nước uốn lượn) |
-| `/skill thienthu [1-5] [kiểu]` | Gắn **Thiên Thủ Quan Âm** (1–5 sao, 12 bàn tay vàng liên hoàn) |
 | `/skill songthan [1-5] [kiểu]` | Gắn **Hải Thần: Sóng Thần** (1–5 sao, sóng thần cuốn trôi) |
 | `/skill aoanh [1-5] [kiểu]` | Gắn **Ảo Ảnh Phân Thân** (1–5 sao, lướt dư ảnh bùng nổ) |
 | `/skill loiphat [1-5] [kiểu]` | Gắn **Lôi Phạt** (1–5 sao, tia sét khổng lồ gây choáng) |

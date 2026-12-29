@@ -45,7 +45,23 @@ public final class SkinGuiManager {
         return Math.max(1, (SkinItemType.values().length + SKIN_SLOTS.length - 1) / SKIN_SLOTS.length);
     }
 
+    private boolean requireHeldItem(Player player) {
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (held.getType().isAir()) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
+            player.sendMessage(config.formatRaw("&cBạn phải cầm một vật phẩm trên tay chính trước rồi mới gắn được skin!"));
+            return false;
+        }
+        return true;
+    }
+
     public void openGui(Player player, int requestedPage) {
+        if (!requireHeldItem(player)) {
+            return;
+        }
+        ItemStack held = player.getInventory().getItemInMainHand();
+        String heldLabel = held.getType().name().toLowerCase().replace('_', ' ');
+
         SkinItemType[] all = SkinItemType.values();
         int totalPages = getTotalPages();
         int page = Math.min(Math.max(1, requestedPage), totalPages);
@@ -104,10 +120,11 @@ public final class SkinGuiManager {
                 Material.BOOK,
                 "&#FACC15&lThông tin Kho Skin",
                 List.of(
+                        "&7Đang cầm: &f" + heldLabel,
                         "&7Tổng số mẫu: &f" + all.length + " skin 3D",
                         "&7Trang hiện tại: &e" + page + "&7/&e" + totalPages,
                         "&7Tìm nhanh: &b/skin search <từ khóa>",
-                        "&7Áp dụng: &fCầm vật phẩm rồi click chọn"
+                        "&7Bấm chọn skin để gắn lên vật phẩm trên tay"
                 )
         ));
         if (page < totalPages) {
@@ -169,11 +186,10 @@ public final class SkinGuiManager {
     }
 
     public void applySkinToHeldItem(Player player, SkinItemType skin) {
-        ItemStack held = player.getInventory().getItemInMainHand();
-        if (held.getType().isAir()) {
-            player.sendMessage(config.formatRaw("&cBạn cần cầm một vật phẩm trên tay chính trước!"));
+        if (!requireHeldItem(player)) {
             return;
         }
+        ItemStack held = player.getInventory().getItemInMainHand();
         ItemMeta meta = held.getItemMeta();
         if (meta == null) {
             player.sendMessage(config.formatRaw("&cKhông thể áp dụng skin cho vật phẩm này!"));
@@ -197,11 +213,10 @@ public final class SkinGuiManager {
     }
 
     public void removeSkinFromHeldItem(Player player) {
-        ItemStack held = player.getInventory().getItemInMainHand();
-        if (held.getType().isAir()) {
-            player.sendMessage(config.formatRaw("&cBạn cần cầm vật phẩm trên tay chính!"));
+        if (!requireHeldItem(player)) {
             return;
         }
+        ItemStack held = player.getInventory().getItemInMainHand();
         ItemMeta meta = held.getItemMeta();
         if (meta == null) {
             return;

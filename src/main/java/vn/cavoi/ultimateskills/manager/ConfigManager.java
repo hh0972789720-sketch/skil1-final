@@ -214,8 +214,6 @@ public final class ConfigManager {
             case MUA_SAO_BANG -> "#A5B4FC";
             case RE_CAY_TROI_BUOC -> "#22C55E";
             case RASENSHURIKEN -> "#06B6D4";
-            case THUY_LONG_QUYEN -> "#0EA5E9";
-            case THIEN_THU_QUAN_AM -> "#FBBF24";
             case SONG_THAN -> "#0284C7";
             case AO_ANH_PHAN_THAN -> "#F43F5E";
             case LOI_PHAT -> "#FDE047";
@@ -240,8 +238,6 @@ public final class ConfigManager {
             case MUA_SAO_BANG -> "Tinh Hà Pháp Sư";
             case RE_CAY_TROI_BUOC -> "Mộc Độn Pháp Sư";
             case RASENSHURIKEN -> "Nhẫn Giả Phong Độn";
-            case THUY_LONG_QUYEN -> "Thủy Long Pháp Sư";
-            case THIEN_THU_QUAN_AM -> "Thiên Thủ La Hán";
             case SONG_THAN -> "Hải Thần Tam Xoa";
             case AO_ANH_PHAN_THAN -> "Kiếm Ảnh Phân Thân";
             case LOI_PHAT -> "Lôi Thần Giáng Thế";
@@ -347,7 +343,7 @@ public final class ConfigManager {
                 double dmg = getDouble(type, "damage", 30.0) * mult;
                 double stun = getDouble(type, "stun-seconds", 1.5);
                 double bleed = getDouble(type, "bleed-seconds", 4.0);
-                lines.add("&8▸ &fHô &#FB7185Kon!&f gọi " + accent + "Quỷ Cáo &flao lên cắn xéo từ bên cạnh chân.");
+                lines.add("&8▸ &fHô "&#FB7185Kon!&f" gọi " + accent + "Quỷ Cáo &flao lên cắn xéo từ bên cạnh chân.");
                 lines.add("&8▸ &fMáu bắn tung tóe gây &#FB923C" + formatNumber(dmg) + " &fsát thương, choáng &#FACC15" + formatNumber(stun) + "s &f& chảy máu &#FACC15" + formatNumber(bleed) + "s&f.");
             }
             case LONG_KICH -> {
@@ -377,20 +373,6 @@ public final class ConfigManager {
                 double dmg = getDouble(type, "damage", 4.5) * mult;
                 lines.add("&8▸ &fNén " + accent + "Rasenshuriken &fném &#FACC15" + formatNumber(range) + " &fblock nổ lốc xoáy hút.");
                 lines.add("&8▸ &fXé địch bán kính &#FACC15" + formatNumber(radius) + " &fblock gây &#FB923C" + formatNumber(dmg) + " &fmỗi nhịp.");
-            }
-            case THUY_LONG_QUYEN -> {
-                int seg = getInt(type, "segment-count", 18);
-                double range = getDouble(type, "dragon-range", 24.0);
-                double dmg = getDouble(type, "damage", 20.0) * mult;
-                lines.add("&8▸ &fGọi " + accent + "rồng nước &f(&#FACC15" + seg + " đốt&f) lao xa &#FACC15" + formatNumber(range) + " &fblock.");
-                lines.add("&8▸ &fCuốn bay & gây &#FB923C" + formatNumber(dmg) + " &fsát thương kèm làm chậm.");
-            }
-            case THIEN_THU_QUAN_AM -> {
-                int hands = getInt(type, "hand-count", 12);
-                double radius = getDouble(type, "area-radius", 6.5);
-                double dmg = getDouble(type, "damage", 6.5) * mult;
-                lines.add("&8▸ &fDựng &#FACC15" + hands + " &f" + accent + "bàn tay vàng &fsau lưng rồi đấm liên hoàn.");
-                lines.add("&8▸ &fChưởng kích vùng &#FACC15" + formatNumber(radius) + " &fblock gây &#FB923C" + formatNumber(dmg) + "&f/chưởng.");
             }
             case SONG_THAN -> {
                 double w = getDouble(type, "wave-width", 14.0);
