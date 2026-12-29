@@ -1,6 +1,7 @@
 package vn.cavoi.ultimateskills.listener;
 
 import vn.cavoi.ultimateskills.gui.SkillGuiManager;
+import vn.cavoi.ultimateskills.gui.SkinGuiManager;
 import vn.cavoi.ultimateskills.manager.ConfigManager;
 import vn.cavoi.ultimateskills.manager.ProtectionManager;
 import vn.cavoi.ultimateskills.manager.SkillManager;
@@ -40,12 +41,15 @@ public final class SkillInteractListener implements Listener {
     private final ProtectionManager protection;
     private final SkillManager skills;
     private final SkillGuiManager gui;
+    private final SkinGuiManager skinGui;
 
-    public SkillInteractListener(ConfigManager config, ProtectionManager protection, SkillManager skills, SkillGuiManager gui) {
+    public SkillInteractListener(ConfigManager config, ProtectionManager protection, SkillManager skills,
+                                 SkillGuiManager gui, SkinGuiManager skinGui) {
         this.config = config;
         this.protection = protection;
         this.skills = skills;
         this.gui = gui;
+        this.skinGui = skinGui;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = false)
@@ -164,5 +168,6 @@ public final class SkillInteractListener implements Listener {
     @EventHandler
     public void onGuiClick(InventoryClickEvent event) {
         gui.handleClick(event);
+        skinGui.handleClick(event);
     }
 }

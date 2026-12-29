@@ -3,19 +3,25 @@ package vn.cavoi.ultimateskills.manager;
 import vn.cavoi.ultimateskills.CaVoiUltimateSkills;
 import vn.cavoi.ultimateskills.model.SkillTrigger;
 import vn.cavoi.ultimateskills.model.SkillType;
+import vn.cavoi.ultimateskills.skills.AoAnhPhanThanSkill;
 import vn.cavoi.ultimateskills.skills.HaoHoaSkill;
 import vn.cavoi.ultimateskills.skills.HoDenSkill;
+import vn.cavoi.ultimateskills.skills.LoiPhatSkill;
 import vn.cavoi.ultimateskills.skills.LongKichSkill;
 import vn.cavoi.ultimateskills.skills.MuaSaoBangSkill;
 import vn.cavoi.ultimateskills.skills.PhucMaNguTruTuSkill;
 import vn.cavoi.ultimateskills.skills.QuyCaoSkill;
+import vn.cavoi.ultimateskills.skills.RasenshurikenSkill;
 import vn.cavoi.ultimateskills.skills.ReCayTroiBuocSkill;
 import vn.cavoi.ultimateskills.skills.SaMacThanThuSkill;
+import vn.cavoi.ultimateskills.skills.SongThanSkill;
 import vn.cavoi.ultimateskills.skills.TeThien2Skill;
 import vn.cavoi.ultimateskills.skills.TeThienSkill;
 import vn.cavoi.ultimateskills.skills.ThienDaoGiangLamSkill;
 import vn.cavoi.ultimateskills.skills.ThienThachGioiSkill;
+import vn.cavoi.ultimateskills.skills.ThienThuQuanAmSkill;
 import vn.cavoi.ultimateskills.skills.ThucTuSkill;
+import vn.cavoi.ultimateskills.skills.ThuyLongQuyenSkill;
 import vn.cavoi.ultimateskills.skills.VanKiemQuyTongSkill;
 import vn.cavoi.ultimateskills.skills.VoLuongKhongSuSkill;
 import net.kyori.adventure.text.Component;
@@ -60,6 +66,12 @@ public final class SkillManager {
     private final LongKichSkill longKichSkill;
     private final MuaSaoBangSkill muaSaoBangSkill;
     private final ReCayTroiBuocSkill reCayTroiBuocSkill;
+    private final RasenshurikenSkill rasenshurikenSkill;
+    private final ThuyLongQuyenSkill thuyLongQuyenSkill;
+    private final ThienThuQuanAmSkill thienThuQuanAmSkill;
+    private final SongThanSkill songThanSkill;
+    private final AoAnhPhanThanSkill aoAnhPhanThanSkill;
+    private final LoiPhatSkill loiPhatSkill;
 
     public SkillManager(
             CaVoiUltimateSkills plugin,
@@ -90,6 +102,12 @@ public final class SkillManager {
         this.longKichSkill = new LongKichSkill(plugin, config, protection);
         this.muaSaoBangSkill = new MuaSaoBangSkill(plugin, config, protection);
         this.reCayTroiBuocSkill = new ReCayTroiBuocSkill(plugin, config, protection);
+        this.rasenshurikenSkill = new RasenshurikenSkill(plugin, config, protection);
+        this.thuyLongQuyenSkill = new ThuyLongQuyenSkill(plugin, config, protection);
+        this.thienThuQuanAmSkill = new ThienThuQuanAmSkill(plugin, config, protection);
+        this.songThanSkill = new SongThanSkill(plugin, config, protection);
+        this.aoAnhPhanThanSkill = new AoAnhPhanThanSkill(plugin, config, protection);
+        this.loiPhatSkill = new LoiPhatSkill(plugin, config, protection);
     }
 
     public boolean bindSkillToHeldWeapon(Player player, SkillType type) {
@@ -363,6 +381,12 @@ public final class SkillManager {
             case LONG_KICH -> longKichSkill.cast(player, trackedDisplays);
             case MUA_SAO_BANG -> muaSaoBangSkill.cast(player, trackedDisplays);
             case RE_CAY_TROI_BUOC -> reCayTroiBuocSkill.cast(player, trackedDisplays);
+            case RASENSHURIKEN -> rasenshurikenSkill.cast(player, trackedDisplays);
+            case THUY_LONG_QUYEN -> thuyLongQuyenSkill.cast(player, trackedDisplays);
+            case THIEN_THU_QUAN_AM -> thienThuQuanAmSkill.cast(player, trackedDisplays);
+            case SONG_THAN -> songThanSkill.cast(player, trackedDisplays);
+            case AO_ANH_PHAN_THAN -> aoAnhPhanThanSkill.cast(player, trackedDisplays);
+            case LOI_PHAT -> loiPhatSkill.cast(player, trackedDisplays);
         };
 
         if (success) {

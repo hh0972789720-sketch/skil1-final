@@ -1,20 +1,13 @@
 package vn.cavoi.ultimateskills.command;
 
+import vn.cavoi.ultimateskills.gui.SkinGuiManager;
 import vn.cavoi.ultimateskills.manager.ConfigManager;
 import vn.cavoi.ultimateskills.model.SkinItemType;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,39 +18,67 @@ import java.util.List;
 import java.util.Locale;
 
 public final class SkinItemCommand implements CommandExecutor, TabCompleter {
-    private static final String SKIN_LORE_PREFIX = "✦ Ngoại hình:";
-    private static final String SKIN_NAMESPACE = "cavoi";
-
-    private final JavaPlugin plugin;
     private final ConfigManager config;
-    private final NamespacedKey skinIdKey;
+    private final SkinGuiManager skinGui;
 
-    public SkinItemCommand(JavaPlugin plugin, ConfigManager config) {
-        this.plugin = plugin;
+    public SkinItemCommand(ConfigManager config, SkinGuiManager skinGui) {
         this.config = config;
-        this.skinIdKey = new NamespacedKey(plugin, "cavoi_skin_id");
+        this.skinGui = skinGui;
     }
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(config.formatRaw("&cLệnh /skinitem chỉ dùng được trong game!"));
+            sender.sendMessage(config.formatRaw("&cLệnh /skin chỉ dùng được trong game!"));
             return true;
         }
         if (!player.hasPermission("cavoi.skinitem")) {
-            player.sendMessage(config.formatRaw("&cBạn không có quyền dùng lệnh &f/skinitem&c!"));
+            player.sendMessage(config.formatRaw("&cBạn không có quyền dùng lệnh &f/skin&c!"));
             return true;
         }
 
-        if (args.length == 0 || args[0].equalsIgnoreCase("list") || args[0].equalsIgnoreCase("ds")) {
-            sendSkinList(player);
+        if (args.length == 0
+                || args[0].equalsIgnoreCase("gui")
+                || args[0].equalsIgnoreCase("menu")) {
+            int page = 1;
+            if (args.length >= 2) {
+                try {
+                    page = Math.max(1, Integer.parseInt(args[1]));
+                } catch (NumberFormatException ignored) {
+                    page = 1;
+                }
+            }
+            skinGui.openGui(player, page);
+            return true;
+        }
+
+        if (args[0].equalsIgnoreCase("list") || args[0].equalsIgnoreCase("ds")) {
+            int page = 1;
+            if (args.length >= 2) {
+                try {
+                    page = Math.max(1, Integer.parseInt(args[1]));
+                } catch (NumberFormatException ignored) {
+                    page = 1;
+                }
+            }
+            sendSkinList(player, page);
+            return true;
+        }
+
+        if (args[0].equalsIgnoreCase("search") || args[0].equalsIgnoreCase("tim") || args[0].equalsIgnoreCase("find")) {
+            if (args.length < 2) {
+                player.sendMessage(config.formatRaw("&eDùng: &f/skin search <từ khóa> &7(VD: /skin search scythe)"));
+                return true;
+            }
+            String query = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+            sendSkinSearch(player, query);
             return true;
         }
 
         if (args[0].equalsIgnoreCase("remove") || args[0].equalsIgnoreCase("clear")
                 || args[0].equalsIgnoreCase("reset") || args[0].equalsIgnoreCase("go")) {
-            removeSkinFromHeldItem(player);
+            skinGui.removeSkinFromHeldItem(player);
             return true;
         }
 
@@ -65,97 +86,61 @@ public final class SkinItemCommand implements CommandExecutor, TabCompleter {
         SkinItemType skin = SkinItemType.fromInput(joined);
         if (skin == null) {
             player.sendMessage(config.formatRaw("&cKhông tìm thấy skin &f" + joined
-                    + "&c! Dùng &e/skinitem list &cđể xem danh sách."));
+                    + "&c! Dùng &e/skin gui&c, &e/skin list &choặc &e/skin search <từ khóa>&c."));
             return true;
         }
 
-        applySkinToHeldItem(player, skin);
+        skinGui.applySkinToHeldItem(player, skin);
         return true;
     }
 
-    private void sendSkinList(Player player) {
+    private void sendSkinList(Player player, int requestedPage) {
+        SkinItemType[] all = SkinItemType.values();
+        int perPage = 12;
+        int totalPages = Math.max(1, (all.length + perPage - 1) / perPage);
+        int page = Math.min(Math.max(1, requestedPage), totalPages);
+        int start = (page - 1) * perPage;
+        int end = Math.min(all.length, start + perPage);
+
         player.sendMessage(config.formatRaw("&8&m----------------------------------------"));
-        player.sendMessage(config.formatRaw("&#2DD4BF&lDanh sách Skin Vật Phẩm &8(&f/skinitem <tên>&8)"));
-        for (SkinItemType skin : SkinItemType.values()) {
-            player.sendMessage(config.formatRaw("&8▸ &e/skinitem " + skin.getCommandKey()
+        player.sendMessage(config.formatRaw("&#2DD4BF&lDanh sách Skin &8(&f" + all.length + " mẫu &8· Trang &e" + page + "&7/&e" + totalPages + "&8)"));
+        for (int i = start; i < end; i++) {
+            SkinItemType skin = all[i];
+            player.sendMessage(config.formatRaw("&8▸ &e/skin " + skin.getCommandKey()
                     + " &8— " + skin.getAccentColor() + skin.getDisplayName()));
         }
-        player.sendMessage(config.formatRaw("&8▸ &7/skinitem remove &8— &7Gỡ skin về ngoại hình gốc"));
+        player.sendMessage(config.formatRaw("&7Mở GUI: &f/skin gui &8| &7Trang tiếp: &f/skin list " + (page < totalPages ? page + 1 : 1)
+                + " &8| &7Tìm: &f/skin search <tên>"));
         player.sendMessage(config.formatRaw("&8&m----------------------------------------"));
     }
 
-    private void applySkinToHeldItem(Player player, SkinItemType skin) {
-        ItemStack held = player.getInventory().getItemInMainHand();
-        if (held.getType().isAir()) {
-            player.sendMessage(config.formatRaw("&cBạn cần cầm một vật phẩm trên tay chính trước!"));
-            return;
-        }
-        ItemMeta meta = held.getItemMeta();
-        if (meta == null) {
-            player.sendMessage(config.formatRaw("&cKhông thể áp dụng skin cho vật phẩm này!"));
-            return;
-        }
-
-        meta.getPersistentDataContainer().set(skinIdKey, PersistentDataType.STRING, skin.getCommandKey());
-        meta.setItemModel(new NamespacedKey(SKIN_NAMESPACE, skin.getModelKey()));
-
-        // Chèn dòng Ngoại hình lên đầu lore, giữ nguyên toàn bộ thẻ /skill & lore gốc
-        List<Component> updatedLore = stripSkinLore(meta.lore());
-        updatedLore.add(0, config.formatCardLine(skin.getAccentColor() + SKIN_LORE_PREFIX + " &f" + skin.getDisplayName()));
-        meta.lore(updatedLore);
-
-        held.setItemMeta(meta);
-        player.getInventory().setItemInMainHand(held);
-        player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, 0.9f, 1.15f);
-        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.55f, 1.55f);
-        player.sendMessage(config.formatRaw("&a✓ Đã đổi ngoại hình vật phẩm thành "
-                + skin.getAccentColor() + skin.getDisplayName() + "&a! &7(Giữ nguyên mọi skill đã gắn)"));
-    }
-
-    private void removeSkinFromHeldItem(Player player) {
-        ItemStack held = player.getInventory().getItemInMainHand();
-        if (held.getType().isAir()) {
-            player.sendMessage(config.formatRaw("&cBạn cần cầm vật phẩm trên tay chính!"));
-            return;
-        }
-        ItemMeta meta = held.getItemMeta();
-        if (meta == null) {
-            return;
-        }
-
-        boolean hadSkin = meta.getPersistentDataContainer().has(skinIdKey, PersistentDataType.STRING)
-                || meta.hasItemModel();
-        meta.getPersistentDataContainer().remove(skinIdKey);
-        meta.setItemModel(null);
-
-        List<Component> cleanedLore = stripSkinLore(meta.lore());
-        meta.lore(cleanedLore.isEmpty() ? null : cleanedLore);
-
-        held.setItemMeta(meta);
-        player.getInventory().setItemInMainHand(held);
-
-        if (hadSkin) {
-            player.playSound(player.getLocation(), Sound.BLOCK_GRINDSTONE_USE, 0.9f, 1.15f);
-            player.sendMessage(config.formatRaw("&a✓ Đã gỡ skin, trả về ngoại hình vật phẩm gốc! &7(Giữ nguyên mọi skill đã gắn)"));
-        } else {
-            player.sendMessage(config.formatRaw("&7Vật phẩm này hiện chưa gắn skin nào."));
-        }
-    }
-
-    private List<Component> stripSkinLore(@Nullable List<Component> existingLore) {
-        List<Component> clean = new ArrayList<>();
-        if (existingLore == null) {
-            return clean;
-        }
-        PlainTextComponentSerializer plain = PlainTextComponentSerializer.plainText();
-        for (Component line : existingLore) {
-            String text = plain.serialize(line).trim();
-            if (text.startsWith(SKIN_LORE_PREFIX)) {
-                continue;
+    private void sendSkinSearch(Player player, String rawQuery) {
+        String q = rawQuery.trim().toLowerCase(Locale.ROOT);
+        List<SkinItemType> hits = new ArrayList<>();
+        for (SkinItemType skin : SkinItemType.values()) {
+            if (skin.getCommandKey().toLowerCase(Locale.ROOT).contains(q)
+                    || skin.getModelKey().toLowerCase(Locale.ROOT).contains(q)
+                    || skin.getDisplayName().toLowerCase(Locale.ROOT).contains(q)) {
+                hits.add(skin);
             }
-            clean.add(line);
         }
-        return clean;
+        player.sendMessage(config.formatRaw("&8&m----------------------------------------"));
+        if (hits.isEmpty()) {
+            player.sendMessage(config.formatRaw("&cKhông có skin nào khớp với &f" + rawQuery + "&c."));
+            player.sendMessage(config.formatRaw("&8&m----------------------------------------"));
+            return;
+        }
+        int limit = Math.min(hits.size(), 15);
+        player.sendMessage(config.formatRaw("&#2DD4BF&lKết quả tìm "&f" + rawQuery + "&#2DD4BF&l" &8(&f" + hits.size() + " mẫu&8)"));
+        for (int i = 0; i < limit; i++) {
+            SkinItemType skin = hits.get(i);
+            player.sendMessage(config.formatRaw("&8▸ &e/skin " + skin.getCommandKey()
+                    + " &8— " + skin.getAccentColor() + skin.getDisplayName()));
+        }
+        if (hits.size() > limit) {
+            player.sendMessage(config.formatRaw("&7... còn &f" + (hits.size() - limit) + " &7mẫu khác, hãy gõ từ khóa cụ thể hơn."));
+        }
+        player.sendMessage(config.formatRaw("&8&m----------------------------------------"));
     }
 
     @Override
@@ -166,7 +151,7 @@ public final class SkinItemCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
-            List<String> suggestions = new ArrayList<>(Arrays.asList("list", "remove"));
+            List<String> suggestions = new ArrayList<>(Arrays.asList("gui", "list", "search", "remove"));
             for (SkinItemType skin : SkinItemType.values()) {
                 suggestions.add(skin.getCommandKey());
             }
@@ -177,6 +162,24 @@ public final class SkinItemCommand implements CommandExecutor, TabCompleter {
                 }
             }
             return matches;
+        }
+        if (args.length == 2) {
+            if (args[0].equalsIgnoreCase("gui") || args[0].equalsIgnoreCase("menu")) {
+                int totalPages = skinGui.getTotalPages();
+                List<String> pages = new ArrayList<>();
+                for (int p = 1; p <= totalPages; p++) {
+                    pages.add(String.valueOf(p));
+                }
+                return pages;
+            }
+            if (args[0].equalsIgnoreCase("list") || args[0].equalsIgnoreCase("ds")) {
+                int totalPages = Math.max(1, (SkinItemType.values().length + 11) / 12);
+                List<String> pages = new ArrayList<>();
+                for (int p = 1; p <= totalPages; p++) {
+                    pages.add(String.valueOf(p));
+                }
+                return pages;
+            }
         }
         return Collections.emptyList();
     }

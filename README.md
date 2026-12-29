@@ -28,25 +28,27 @@ Plugin kỹ năng tối thượng cho máy chủ **Minecraft Paper 1.21.11** (Ja
 | `/skill longkich [1-5] [kiểu]` | Gắn **Long Kích** (1–5 sao) |
 | `/skill saobang [1-5] [kiểu]` | Gắn **Mưa Sao Băng** (1–5 sao) |
 | `/skill recay [1-5] [kiểu]` | Gắn **Mộc Độn: Rễ Cây Trói Buộc** (1–5 sao, vùng 20×20 trói 10s) |
+| `/skill rasen [1-5] [kiểu]` | Gắn **Phong Độn: Rasenshuriken** (1–5 sao, ném cầu gió nổ lốc xoáy) |
+| `/skill thuylong [1-5] [kiểu]` | Gắn **Thủy Long Quyền** (1–5 sao, rồng nước uốn lượn) |
+| `/skill thienthu [1-5] [kiểu]` | Gắn **Thiên Thủ Quan Âm** (1–5 sao, 12 bàn tay vàng liên hoàn) |
+| `/skill songthan [1-5] [kiểu]` | Gắn **Hải Thần: Sóng Thần** (1–5 sao, sóng thần cuốn trôi) |
+| `/skill aoanh [1-5] [kiểu]` | Gắn **Ảo Ảnh Phân Thân** (1–5 sao, lướt dư ảnh bùng nổ) |
+| `/skill loiphat [1-5] [kiểu]` | Gắn **Lôi Phạt** (1–5 sao, tia sét khổng lồ gây choáng) |
 | `/skill remove [kiểu]` | Gỡ kỹ năng khỏi vật phẩm (bỏ trống để gỡ tất cả) |
 | `/skill` hoặc `/skill gui` | Mở GUI 27 ô xem thông số & gắn nhanh vào vật phẩm đang cầm |
 | `/skill reload` | Tải lại `config.yml` và `skills.yml` (Admin) |
 | `/skill toggle <skill>` | Bật/tắt nhanh từng kỹ năng (Admin) |
 | `/skill resetcd [player]` | Xóa cooldown cho người chơi (Admin) |
-| `/skinitem kimcobong` | Đổi ngoại hình vật phẩm đang cầm thành **Kim Cô Bổng Hoàng Kim** (giữ nguyên mọi skill đã gắn) |
-| `/skinitem kiemfio` | Đổi ngoại hình vật phẩm đang cầm thành **Kiếm Fio** (lưỡi băng xanh, hào quang điện & ngọc tím) |
-| `/skinitem luoihai` | Đổi ngoại hình vật phẩm đang cầm thành **Lưỡi Hái Linh Hồn** (lưỡi ngọc bích, 3 mắt lửa & cán hắc diện) |
-| `/skinitem hackimdao` | Đổi ngoại hình vật phẩm đang cầm thành **Hắc Kim Đao** (sống xanh đen, lưỡi vàng khuyết & tay cầm đỏ ngọc) |
-| `/skinitem crucible` | Đổi ngoại hình vật phẩm đang cầm thành **Huyết Kiếm Crucible** (lưỡi đỏ năng lượng xòe búa, lưới rune vàng & hộ thủ thép) |
-| `/skinitem huyetnguyet` | Đổi ngoại hình vật phẩm đang cầm thành **Huyết Nguyệt Kiếm** (lưỡi đỏ ánh hồng, cổ thẳng 2 nút máu & quai chắn chữ D) |
-| `/skinitem lichblade` | Đổi ngoại hình vật phẩm đang cầm thành **Băng Hồn Đại Kiếm (Lichblade)** (lưỡi ngọc băng, lửa linh hồn & hộ thủ đầu lâu có sừng) |
-| `/skinitem dainsleif` | Đổi ngoại hình vật phẩm đang cầm thành **Dainsleif** (thanh kiếm đỏ mảnh, hộ thủ tròn lõi lửa & núm giáo đỏ) |
-| `/skinitem list` | Xem danh sách skin vật phẩm có sẵn |
+| `/skin gui` (hoặc `/skin`) | Mở **GUI 54 ô xem trước model 3D** & bấm chọn trực tiếp (phân trang, nút gỡ skin, giữ nguyên mọi skill) |
+| `/skinitem kimcobong` | Đổi ngoại hình vật phẩm đang cầm thành **Kim Cô Bổng Hoàng Kim** (bản lớn, cán dày — giữ nguyên mọi skill đã gắn) |
+| `/skinitem <tên_vũ_khí>` | Đổi sang bất kỳ mẫu nào trong **40 vũ khí 3D đã lọc** (VD: `/skinitem darkinscythe`, `/skinitem cruciblesword`, `/skinitem caelestis`, `/skinitem excalibur`) |
+| `/skinitem list [trang]` | Xem danh sách 41 skin vật phẩm theo từng trang (12 skin/trang) |
+| `/skinitem search <từ_khóa>` | Tìm nhanh skin theo tên (VD: `/skinitem search scythe`, `/skinitem search soul`) |
 | `/skinitem remove` | Gỡ skin, trả lại ngoại hình vật phẩm gốc |
 
 > **4 kiểu kích hoạt (`[kiểu]`):** `chuotphai` (mặc định), `chuottrai`, `ngoichuotphai`, `ngoichuottrai` — có thể gắn **tối đa 4 kỹ năng khác nhau** trên cùng 1 vật phẩm!
 >
-> **Cài ngoại hình `/skinitem`:** Nén thư mục `resourcepack/` đi kèm (trong `skil1.zip`) thành file `.zip` và cài vào client hoặc đặt làm server resource pack để hiển thị cả 8 model 3D skin vũ khí trên Paper 1.21.11.
+> **Cài ngoại hình `/skinitem`:** Thư mục `resourcepack/` trong `skil1.zip` (hoặc nút **Tải Resource Pack .ZIP** riêng) đã tích hợp đầy đủ **Kim Cô Bổng Hoàng Kim + 40 model vũ khí 3D đã lọc + 59 texture PNG + 19 hiệu ứng động `.png.mcmeta`** dưới namespace `cavoi:`, sẵn sàng chạy trên Paper 1.21.4–1.21.11 mà không đụng đồ gốc Minecraft.
 
 ## Cách Xuất Ra File `.jar` (Cực Nhanh)
 

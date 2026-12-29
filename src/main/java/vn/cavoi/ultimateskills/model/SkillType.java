@@ -20,7 +20,13 @@ public enum SkillType {
     QUY_CAO("quy_cao", "kon", "Quỷ Cáo", Material.BONE_BLOCK, "cavoi.skill.kon"),
     LONG_KICH("long_kich", "longkich", "Long Kích", Material.TRIDENT, "cavoi.skill.longkich"),
     MUA_SAO_BANG("mua_sao_bang", "saobang", "Mưa Sao Băng", Material.NETHER_STAR, "cavoi.skill.saobang"),
-    RE_CAY_TROI_BUOC("re_cay_troi_buoc", "recay", "Mộc Độn: Rễ Cây Trói Buộc", Material.MANGROVE_ROOTS, "cavoi.skill.recay");
+    RE_CAY_TROI_BUOC("re_cay_troi_buoc", "recay", "Mộc Độn: Rễ Cây Trói Buộc", Material.MANGROVE_ROOTS, "cavoi.skill.recay"),
+    RASENSHURIKEN("rasenshuriken", "rasen", "Phong Độn: Rasenshuriken", Material.WIND_CHARGE, "cavoi.skill.rasen"),
+    THUY_LONG_QUYEN("thuy_long_quyen", "thuylong", "Thủy Long Quyền", Material.HEART_OF_THE_SEA, "cavoi.skill.thuylong"),
+    THIEN_THU_QUAN_AM("thien_thu_quan_am", "thienthu", "Thiên Thủ Quan Âm", Material.TOTEM_OF_UNDYING, "cavoi.skill.thienthu"),
+    SONG_THAN("song_than", "songthan", "Hải Thần: Sóng Thần", Material.PRISMARINE_CRYSTALS, "cavoi.skill.songthan"),
+    AO_ANH_PHAN_THAN("ao_anh_phan_than", "aoanh", "Ảo Ảnh Phân Thân", Material.NETHERITE_SWORD, "cavoi.skill.aoanh"),
+    LOI_PHAT("loi_phat", "loiphat", "Lôi Phạt", Material.LIGHTNING_ROD, "cavoi.skill.loiphat");
 
     private final String configKey;
     private final String commandAlias;
@@ -85,6 +91,12 @@ public enum SkillType {
             case "longkich", "trieuvan", "zhaoyun", "lk", "nhaythuong", "cuoitrieuvan", "dragonthrust" -> LONG_KICH;
             case "saobang", "muasaobang", "starfall", "starshower", "msb", "sao", "comet" -> MUA_SAO_BANG;
             case "recay", "mocdon", "moc", "troibuoc", "troichat", "cothu", "root", "vine", "rc" -> RE_CAY_TROI_BUOC;
+            case "rasen", "rasenshuriken", "naruto", "cuuvi", "phongdon", "rs" -> RASENSHURIKEN;
+            case "thuylong", "nolong", "thuylongquyen", "rongnuoc", "tlq" -> THUY_LONG_QUYEN;
+            case "thienthu", "vanchuong", "thienthuquanam", "quanam", "budda", "ttqa" -> THIEN_THU_QUAN_AM;
+            case "songthan", "haithan", "tamxoa", "tsunami", "wave", "st" -> SONG_THAN;
+            case "aoanh", "phanthan", "murad", "zoro", "chemnhanh", "aapt" -> AO_ANH_PHAN_THAN;
+            case "loiphat", "thor", "enel", "samset", "set", "lp" -> LOI_PHAT;
             default -> null;
         };
     }

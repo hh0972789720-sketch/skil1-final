@@ -128,8 +128,7 @@ public final class ReCayTroiBuocSkill {
                 double ang = frac * Math.PI * 4.5 + (i % 2 == 0 ? 0.0 : 0.45);
                 double radius = 0.78 + (1.0 - frac) * 0.25;
                 double yOff = 0.12 + frac * rootHeight;
-                final int pieceIndex = i;
-                final Material mat = palette[pieceIndex % palette.length];
+                Material mat = palette[i % palette.length];
                 Location spawnLoc = anchor.clone().add(Math.cos(ang) * radius, 0.0, Math.sin(ang) * radius);
 
                 BlockDisplay bd = world.spawn(spawnLoc, BlockDisplay.class, d -> {
@@ -142,7 +141,7 @@ public final class ReCayTroiBuocSkill {
                     d.setInterpolationDuration(3);
                     d.setTransformation(new Transformation(
                             new Vector3f(-rootScale * 0.5f, 0f, -rootScale * 0.5f),
-                            new AxisAngle4f((float) ((pieceIndex % 3 - 1) * 0.3), (float) Math.cos(ang), 0.2f, (float) Math.sin(ang)),
+                            new AxisAngle4f((float) ((i % 3 - 1) * 0.3), (float) Math.cos(ang), 0.2f, (float) Math.sin(ang)),
                             new Vector3f(rootScale * 0.55f, rootScale * 0.1f, rootScale * 0.55f),
                             new AxisAngle4f(0f, 0f, 1f, 0f)
                     ));
@@ -183,7 +182,7 @@ public final class ReCayTroiBuocSkill {
                             bd.setInterpolationDuration(2);
                             bd.setTransformation(new Transformation(
                                     new Vector3f(-rootScale * 0.35f, 0f, -rootScale * 0.35f),
-                                    new AxisAngle4f((float) ((i % 3 - 1) * 0.3), (float) Math.cos(off[3]), 0.2f, (float) Math.sin(off[3])),
+                                    new AxisAngle4f((float) ((i % 3 - 1) * 0.28), (float) Math.cos(off[3]), 0.2f, (float) Math.sin(off[3])),
                                     new Vector3f(rootScale * 0.62f, partScaleY, rootScale * 0.62f),
                                     new AxisAngle4f(0f, 0f, 1f, 0f)
                             ));

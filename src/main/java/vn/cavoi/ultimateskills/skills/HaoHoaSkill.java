@@ -178,17 +178,18 @@ public final class HaoHoaSkill {
                         Location bloomCenter = (hitTarget != null ? hitTarget.getLocation() : current).clone();
                         if (hitTarget != null) {
                             applyInitialHitAndStun(caster, hitTarget, throwDamage, stunSeconds, pinkDust, goldDust, density, volume);
+                            // CHI KHI BAN TRUNG MUC TIEU MOI ROI 3 BONG HOA CHO NHAT
+                            spawnFlowerTriangle(
+                                    caster, world, bloomCenter, hitTarget,
+                                    flowerRadius, flowerDurationSeconds, slashDamage, healPerFlower,
+                                    pinkDust, lightPinkDust, goldDust, density, volume, trackedDisplays
+                            );
                         } else {
                             world.spawnParticle(Particle.CHERRY_LEAVES, bloomCenter, Math.max(10, (int) (18 * density)), 0.55, 0.45, 0.55, 0.08);
                             world.spawnParticle(Particle.DUST, bloomCenter, Math.max(8, (int) (14 * density)), 0.5, 0.4, 0.5, pinkDust);
                             world.playSound(bloomCenter, Sound.BLOCK_AMETHYST_BLOCK_CHIME, volume * 0.9f, 1.35f);
+                            caster.sendActionBar(config.formatRaw("&7Ném hoa hụt mục tiêu — không rơi hoa."));
                         }
-
-                        spawnFlowerTriangle(
-                                caster, world, bloomCenter, hitTarget,
-                                flowerRadius, flowerDurationSeconds, slashDamage, healPerFlower,
-                                pinkDust, lightPinkDust, goldDust, density, volume, trackedDisplays
-                        );
                     }
                 } catch (Exception ex) {
                     landed = true;

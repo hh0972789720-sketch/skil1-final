@@ -3,6 +3,7 @@ package vn.cavoi.ultimateskills;
 import vn.cavoi.ultimateskills.command.SkillCommand;
 import vn.cavoi.ultimateskills.command.SkinItemCommand;
 import vn.cavoi.ultimateskills.gui.SkillGuiManager;
+import vn.cavoi.ultimateskills.gui.SkinGuiManager;
 import vn.cavoi.ultimateskills.listener.SkillInteractListener;
 import vn.cavoi.ultimateskills.manager.ConfigManager;
 import vn.cavoi.ultimateskills.manager.CooldownManager;
@@ -17,6 +18,7 @@ public final class CaVoiUltimateSkills extends JavaPlugin {
     private ProtectionManager protectionManager;
     private SkillManager skillManager;
     private SkillGuiManager guiManager;
+    private SkinGuiManager skinGuiManager;
 
     @Override
     public void onEnable() {
@@ -25,6 +27,7 @@ public final class CaVoiUltimateSkills extends JavaPlugin {
         this.protectionManager = new ProtectionManager(configManager);
         this.skillManager = new SkillManager(this, configManager, cooldownManager, protectionManager);
         this.guiManager = new SkillGuiManager(configManager, cooldownManager, skillManager);
+        this.skinGuiManager = new SkinGuiManager(this, configManager);
 
         SkillCommand skillCommand = new SkillCommand(configManager, cooldownManager, skillManager, guiManager);
         PluginCommand command = getCommand("skill");
@@ -33,7 +36,7 @@ public final class CaVoiUltimateSkills extends JavaPlugin {
             command.setTabCompleter(skillCommand);
         }
 
-        SkinItemCommand skinItemCommand = new SkinItemCommand(this, configManager);
+        SkinItemCommand skinItemCommand = new SkinItemCommand(configManager, skinGuiManager);
         PluginCommand skinCmd = getCommand("skinitem");
         if (skinCmd != null) {
             skinCmd.setExecutor(skinItemCommand);
@@ -41,7 +44,7 @@ public final class CaVoiUltimateSkills extends JavaPlugin {
         }
 
         getServer().getPluginManager().registerEvents(
-                new SkillInteractListener(configManager, protectionManager, skillManager, guiManager),
+                new SkillInteractListener(configManager, protectionManager, skillManager, guiManager, skinGuiManager),
                 this
         );
 
