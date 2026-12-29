@@ -130,6 +130,7 @@ public final class ReCayTroiBuocSkill {
                 double yOff = 0.12 + frac * rootHeight;
                 Material mat = palette[i % palette.length];
                 Location spawnLoc = anchor.clone().add(Math.cos(ang) * radius, 0.0, Math.sin(ang) * radius);
+                final int pieceIndex = i;
 
                 BlockDisplay bd = world.spawn(spawnLoc, BlockDisplay.class, d -> {
                     d.setBlock(mat.createBlockData());
@@ -141,7 +142,7 @@ public final class ReCayTroiBuocSkill {
                     d.setInterpolationDuration(3);
                     d.setTransformation(new Transformation(
                             new Vector3f(-rootScale * 0.5f, 0f, -rootScale * 0.5f),
-                            new AxisAngle4f((float) ((i % 3 - 1) * 0.3), (float) Math.cos(ang), 0.2f, (float) Math.sin(ang)),
+                            new AxisAngle4f((float) ((pieceIndex % 3 - 1) * 0.3), (float) Math.cos(ang), 0.2f, (float) Math.sin(ang)),
                             new Vector3f(rootScale * 0.55f, rootScale * 0.1f, rootScale * 0.55f),
                             new AxisAngle4f(0f, 0f, 1f, 0f)
                     ));
