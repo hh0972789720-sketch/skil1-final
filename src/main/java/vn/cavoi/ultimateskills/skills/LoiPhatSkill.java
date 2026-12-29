@@ -71,7 +71,7 @@ public final class LoiPhatSkill {
          Location cLoc = cloudCenter.clone().add(Math.cos(ang) * 3.0, (i % 2) * 0.8, Math.sin(ang) * 3.0);
          final int cloudIndex = i;
          BlockDisplay cd = world.spawn(cLoc, BlockDisplay.class, d -> {
-                d.setBlock((i % 2 == 0 ? Material.BLACK_CONCRETE : Material.GRAY_CONCRETE).createBlockData());
+                d.setBlock((cloudIndex % 2 == 0 ? Material.BLACK_CONCRETE : Material.GRAY_CONCRETE).createBlockData());
                 d.setPersistent(false);
                 d.setGravity(false);
                 d.setShadowRadius(0f);
