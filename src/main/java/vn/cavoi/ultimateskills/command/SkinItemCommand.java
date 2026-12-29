@@ -131,7 +131,7 @@ public final class SkinItemCommand implements CommandExecutor, TabCompleter {
             return;
         }
         int limit = Math.min(hits.size(), 15);
-        player.sendMessage(config.formatRaw("&#2DD4BF&lKết quả tìm "&f" + rawQuery + "&#2DD4BF&l" &8(&f" + hits.size() + " mẫu&8)"));
+        player.sendMessage(config.formatRaw("&#2DD4BF&lKết quả tìm &f" + rawQuery + " &#2DD4BF&l(&f" + hits.size() + " mẫu&8)"));
         for (int i = 0; i < limit; i++) {
             SkinItemType skin = hits.get(i);
             player.sendMessage(config.formatRaw("&8▸ &e/skin " + skin.getCommandKey()
