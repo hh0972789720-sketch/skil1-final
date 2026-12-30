@@ -1,0 +1,120 @@
+KIEM_CA_VOI:
+  base:
+    material: DIAMOND_SWORD
+    custom-model-data: 1008
+    name: '&#38BDF8&lKiếm Cá Voi'
+    tier: LEGENDARY
+    lore:
+    - '&7Thanh kiếm biểu tượng của &bCá Voi MC&7,'
+    - '&7được rèn tại &fLò Rèn Cá Voi&7.'
+    attack-damage: 18-24
+    attack-speed: 1.6
+    critical-strike-chance: 12-16
+    critical-strike-power: 30-45
+    pve-damage: 15-20
+    element:
+      water:
+        damage: 12
+    gem-sockets:
+    - Blue
+    - Prismatic
+    upgrade:
+      template: WEAPON_DEFAULT
+      max: 10
+    ability:
+      ability-1:
+        type: CIRCULAR_SLASH
+        mode: RIGHT_CLICK
+        damage: 24
+        radius: 4.5
+        knockback: 1.2
+        cooldown: 5
+        mana: 15
+    enchants:
+      sharpness: 4
+    required-level: 10
+    max-durability: 2000
+    unbreakable: true
+    hide-enchants: true
+    hide-attributes: true
+    disable-crafting: true
+    disable-smelting: true
+    disable-repairing: true
+    disable-enchanting: true
+    unstackable: true
+
+LONG_KIEM_HOANG_HON:
+  base:
+    material: NETHERITE_SWORD
+    custom-model-data: 1001
+    name: '&#FF6B35&lLong Kiếm Hoàng Hôn'
+    tier: MYTHICAL
+    set: DRAGON_SLAYER
+    lore:
+    - '&7Lưỡi kiếm rèn từ trái tim rồng cổ đại,'
+    - '&7ẩn chứa ngọn lửa bất diệt của vùng đất tro tàn.'
+    attack-damage: 28-36
+    attack-speed: 1.6
+    critical-strike-chance: 15-22
+    critical-strike-power: 45-60
+    lifesteal: 4-7
+    pve-damage: 18-25
+    armor-penetration: 6-10
+    element:
+      fire:
+        damage: 16
+    gem-sockets:
+    - Red
+    - Yellow
+    - Prismatic
+    upgrade:
+      template: WEAPON_DEFAULT
+      max: 10
+    ability:
+      ability-1:
+        type: CIRCULAR_SLASH
+        mode: RIGHT_CLICK
+        damage: 34
+        radius: 5
+        knockback: 1.4
+        cooldown: 6
+        mana: 18
+      ability-2:
+        type: METEOR
+        mode: SHIFT_RIGHT_CLICK
+        damage: 65
+        radius: 6.5
+        knockback: 2
+        cooldown: 16
+        mana: 42
+    enchants:
+      sharpness: 5
+      fire_aspect: 2
+    required-level: 45
+    required-class: 'WARRIOR'
+    max-durability: 2500
+    unbreakable: true
+    hide-enchants: true
+    hide-attributes: true
+    disable-crafting: true
+    disable-smelting: true
+    disable-repairing: true
+    disable-enchanting: true
+    soulbound: true
+    unstackable: true
+
+SWORD_272:
+  base:
+    material: DIAMOND_SWORD
+    name: '&6Vật phẩm mới #272'
+    tier: COMMON
+    lore:
+    - '&7Mô tả vật phẩm tại đây.'
+    attack-damage: 10-14
+    required-level: 1
+    max-durability: 500
+    hide-enchants: true
+    hide-attributes: true
+    disable-crafting: true
+    disable-smelting: true
+    unstackable: true

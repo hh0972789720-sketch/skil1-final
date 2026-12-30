@@ -1,0 +1,32 @@
+# Cấu hình Bộ trang bị (Item Sets)
+DRAGON_SLAYER:
+  name: 'Long Thần Diệt Thế'
+  lore-tag: '&#F97316Bộ: Long Thần Diệt Thế'
+  bonuses:
+    '2':
+      attack-damage: 10
+      max-health: 12
+    '3':
+      critical-strike-chance: 12
+      fire-damage-reduction: 40
+      potion-fire_resistance: 1
+    '4':
+      pve-damage: 25
+      lifesteal: 8
+      ability-meteor:
+        type: METEOR
+        mode: SHIFT_RIGHT_CLICK
+
+FROST_MONARCH:
+  name: 'Băng Hoàng'
+  lore-tag: '&#38BDF8Bộ: Băng Hoàng'
+  bonuses:
+    '2':
+      max-mana: 60
+      magic-damage: 15
+    '3':
+      cooldown-reduction: 18
+      armor: 8
+      ability-frost_bolt:
+        type: FROST_BOLT
+        mode: LEFT_CLICK

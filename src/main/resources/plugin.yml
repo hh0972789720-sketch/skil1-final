@@ -1,94 +1,27 @@
-name: CaVoiUltimateSkills
-version: '1.0.0'
-main: vn.cavoi.ultimateskills.CaVoiUltimateSkills
+name: ForgeItems
+version: '${project.version}'
+main: dev.forgeitems.ForgeItemsPlugin
 api-version: '1.21'
-authors: [CaVoiMC]
-description: He thong 19 ky nang toi thuong Ca Voi MC (Paper 1.21.11). Gan toi da 4 skill (1-5 sao) vao 1 vat pham bang lenh /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai].
-softdepend:
-  - WorldGuard
-  - GriefPrevention
-  - ModelEngine
-  - MythicMobs
+author: ForgeItemsDev
+description: Plugin RPG Items day du tinh nang tuong thich MMOItems
+softdepend: [Vault, PlaceholderAPI]
 
 commands:
-  skill:
-    description: Gan ky nang (1-5 sao) vao vat pham dang cam tren tay theo 4 kieu kich hoat hoac mo GUI
-    aliases: [cavoi, skills, cvskill]
-    usage: /skill <ten> [1-5] [chuotphai|chuottrai|ngoichuotphai|ngoichuottrai] | remove [kieu] | gui | reload | toggle | resetcd
-    permission: cavoi.use
-  skinitem:
-    description: Doi ngoai hinh 3D (skin model) cho vat pham dang cam tren tay hoac mo GUI
-    aliases: [skin, itemskin]
-    usage: /skinitem <gui|tenskin|list|search|remove>
-    permission: cavoi.skinitem
+  fi:
+    description: Lenh quan ly chinh cua ForgeItems
+    aliases: [forgeitems, mi, mmoitems]
+    usage: /fi <browse|give|edit|stations|upgrade|list|debug|reload>
 
 permissions:
-  cavoi.use:
-    description: Dung lenh /skill de gan ky nang vao vat pham va mo GUI
-    default: true
-  cavoi.admin:
-    description: Quyen quan tri reload, toggle skill va reset cooldown
+  forgeitems.admin:
+    description: Quyen quan tri toan bo ForgeItems
     default: op
-  cavoi.bypass.protection:
-    description: Bo qua kiem tra spawn/WorldGuard khi dung skill
+  forgeitems.browse:
+    description: Mo giao dien duyet vat pham
     default: op
-  cavoi.skinitem:
-    description: Dung lenh /skinitem de gan hoac go skin model cho vat pham tren tay
-    default: true
-  cavoi.skill.vankiem:
-    description: Gan va su dung ky nang Van Kiem Quy Tong
-    default: true
-  cavoi.skill.thiendao:
-    description: Gan va su dung ky nang Thien Dao Giang Lam
-    default: true
-  cavoi.skill.thuctu:
-    description: Gan va su dung ky nang Thuc Tu
-    default: true
-  cavoi.skill.voluong:
-    description: Gan va su dung ky nang Vo Luong Khong Su
-    default: true
-  cavoi.skill.phucma:
-    description: Gan va su dung ky nang Phuc Ma Ngu Tru Tu
-    default: true
-  cavoi.skill.tethien:
-    description: Gan va su dung ky nang Te Thien
-    default: true
-  cavoi.skill.tethien2:
-    description: Gan va su dung ky nang Te Thien 2
-    default: true
-  cavoi.skill.thienthach:
-    description: Gan va su dung ky nang Thien Thach Gioi
-    default: true
-  cavoi.skill.hoden:
-    description: Gan va su dung ky nang Ho Den
-    default: true
-  cavoi.skill.bijan:
-    description: Gan va su dung ky nang Sa Mac Than Thu (Bijan)
-    default: true
-  cavoi.skill.flo:
-    description: Gan va su dung ky nang Hao Hoa (Florentino nem hoa)
-    default: true
-  cavoi.skill.kon:
-    description: Gan va su dung ky nang Quy Cao (Kon - Chainsaw Man)
-    default: true
-  cavoi.skill.longkich:
-    description: Gan va su dung ky nang Long Kich (Trieu Van - x2 sat thuong vat ly khi dap trung)
-    default: true
-  cavoi.skill.saobang:
-    description: Gan va su dung ky nang Mua Sao Bang (Starfall)
-    default: true
-  cavoi.skill.recay:
-    description: Gan va su dung ky nang Moc Don Re Cay Troi Buoc (20x20, troi 10s)
-    default: true
-  cavoi.skill.rasen:
-    description: Gan va su dung ky nang Phong Don Rasenshuriken
-    default: true
-  cavoi.skill.songthan:
-    description: Gan va su dung ky nang Hai Than Song Than
-    default: true
-  cavoi.skill.aoanh:
-    description: Gan va su dung ky nang Ao Anh Phan Than
-    default: true
-  cavoi.skill.loiphat:
-    description: Gan va su dung ky nang Loi Phat (Thor / Enel)
+  forgeitems.give:
+    description: Trao vat pham cho nguoi choi
+    default: op
+  forgeitems.station.*:
+    description: Truy cap moi tram che tao
     default: true

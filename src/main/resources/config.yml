@@ -1,52 +1,85 @@
-# ======================================================
-#  CaVoiUltimateSkills - Cau hinh chung
-#  Server: Paper 1.21.11 | Java: 21
-#  Co che: Cam bat ky vat pham nao tren tay dung lenh /skill <ten skill> [1-5]
-#          (1-5 sao: 1.0x / 1.35x / 1.75x / 2.2x / 2.8x sat thuong)
-#          Sau do dung chuot phai de kich hoat ky nang
-# ======================================================
+# =========================================================
+# ForgeItems v1.0.0 — Cấu hình chính (tương thích MMOItems)
+# =========================================================
 
-prefix: "&8[&3Cá Voi&8] &r"
-gui:
-  title: "Cá Voi Ultimate Skills"
-  rows: 3
+language: vi
+main-command: fi
+action-bar-stats: true
 
-binding:
-  # false = gan duoc len TAT CA vat pham (tru tay trong). true = chi vu khi.
-  require-weapon-in-hand: false
-  allow-replace-bound-skill: true
-  allowed-weapon-patterns:
-    - "_SWORD"
-    - "_AXE"
-    - "TRIDENT"
-    - "MACE"
-    - "BOW"
-    - "CROSSBOW"
+resources:
+  default-mana: 100
+  default-stamina: 100
+  mana-regen-per-second: 4.5
+  stamina-regen-per-second: 8
 
-protection:
-  # Khong pha spawn hoac khu vuc duoc bao ve
-  protect-spawn: true
-  spawn-protection-radius: 0
-  respect-worldguard: true
-  respect-griefprevention: true
-  allow-pvp: true
-  blocked-worlds:
-    - world_lobby
-    - spawn_world
+combat:
+  default-crit-multiplier: 150
+  show-damage-indicators: true
+  allow-pvp-abilities: true
+  disable-vanilla-sweep-on-custom: false
 
-messages:
-  no-permission: "&cBan khong co quyen thuc hien thao tac nay!"
-  skill-disabled: "&cKy nang nay hien dang bi tat boi quan tri vien."
-  cooldown: "&eKy nang &f{skill} &edang hoi chieu: &c{time}s"
-  protected-area: "&cKhong the kich hoat ky nang trong khu vuc spawn hoac vung duoc bao ve!"
-  no-target: "&eKhong tim thay muc tieu trong pham vi &f{range} block&e."
-  must-hold-weapon: "&cBan phai cam mot vat pham tren tay chinh de gan skill!"
-  already-bound: "&eVat pham nay da duoc gan san ky nang. Dung &f/skill remove &etruoc khi gan moi!"
-  bound-success: "&aDa gan thanh cong ky nang &b{skill} &avao vat pham tren tay! Nhan &echuot phai &ade kich hoat."
-  unbound-success: "&aDa go ky nang khoi vat pham tren tay."
-  no-bound-skill: "&eVat pham tren tay hien chua duoc gan ky nang nao."
-  cannot-break-active: "&cKhong the pha huy khu vuc dang kich hoat ky nang!"
-  domain-active: "&cHien dang co lanh dia &f{skill} &ccua &e{owner} &c(con &f{time}s&c)! Hay cho het hieu luc moi co the banh truong."
-  reloaded: "&aDa tai lai cau hinh va skills.yml thanh cong!"
-  reset-cd: "&aDa xoa cooldown tat ca ky nang cho &f{player}&a."
-  skill-cast: "&bDa kich hoat &f{skill}&b!"
+gem-sockets:
+  empty-format: '&8◆ Ô ngọc trống ({color}&8)'
+  filled-prefix: '◆ '
+  colors:
+    Red: '&cĐỏ'
+    Blue: '&9Xanh dương'
+    Green: '&aXanh lá'
+    Yellow: '&eVàng'
+    Prismatic: '&dĐa sắc'
+    Uncolored: '&7Không màu'
+
+lore:
+  header: '&8&m                         '
+  footer: '&8&m                         '
+  show-tier: true
+  show-type: true
+  show-set-bonus: true
+  show-durability: true
+  show-upgrade-level: true
+
+hooks:
+  vault: true
+  placeholderapi: true
+  mythicmobs: false
+
+stats-format:
+  attack-damage: '&7Sát thương: &f+{value}'
+  attack-speed: '&7Tốc độ đánh: &f{value}'
+  critical-strike-chance: '&7Tỉ lệ chí mạng: &f+{value}%'
+  critical-strike-power: '&7ST chí mạng: &f+{value}%'
+  weapon-damage: '&7ST vũ khí: &f+{value}%'
+  skill-damage: '&7ST kỹ năng: &f+{value}%'
+  magic-damage: '&7ST phép thuật: &f+{value}%'
+  physical-damage: '&7ST vật lý: &f+{value}%'
+  projectile-damage: '&7ST tầm xa: &f+{value}%'
+  pve-damage: '&7ST PvE: &f+{value}%'
+  pvp-damage: '&7ST PvP: &f+{value}%'
+  undead-damage: '&7ST Undead: &f+{value}%'
+  armor-penetration: '&7Xuyên giáp: &f+{value}'
+  lifesteal: '&7Hút máu: &c+{value}%'
+  spell-vampirism: '&7Hút máu phép: &d+{value}%'
+  blunt-power: '&7Sức đập lan: &f+{value}'
+  range: '&7Tầm đánh: &f{value}m'
+  armor: '&7Giáp: &9+{value}'
+  armor-toughness: '&7Độ cứng giáp: &9+{value}'
+  max-health: '&7Máu tối đa: &a+{value} ❤'
+  max-mana: '&7Mana tối đa: &b+{value}'
+  max-stamina: '&7Thể lực tối đa: &e+{value}'
+  health-regeneration: '&7Hồi máu: &a+{value}/s'
+  mana-regeneration: '&7Hồi mana: &b+{value}/s'
+  stamina-regeneration: '&7Hồi thể lực: &e+{value}/s'
+  block-rating: '&7Tỉ lệ đỡ: &f+{value}%'
+  block-power: '&7Giảm ST khi đỡ: &f+{value}%'
+  dodge-rating: '&7Né tránh: &f+{value}%'
+  parry-rating: '&7Phản đòn: &f+{value}%'
+  damage-reduction: '&7Giảm ST: &f+{value}%'
+  magic-damage-reduction: '&7Kháng phép: &f+{value}%'
+  fire-damage-reduction: '&7Kháng lửa: &f+{value}%'
+  knockback-resistance: '&7Kháng đẩy lùi: &f+{value}%'
+  movement-speed: '&7Tốc độ chạy: &f+{value}'
+  knockback: '&7Đẩy lùi: &f+{value}'
+  cooldown-reduction: '&7Giảm hồi chiêu: &b+{value}%'
+  mana-cost-reduction: '&7Giảm Mana tốn: &b-{value}%'
+  mining-speed: '&7Tốc độ đào: &f+{value}'
+  experience-boost: '&7EXP cộng thêm: &e+{value}%'

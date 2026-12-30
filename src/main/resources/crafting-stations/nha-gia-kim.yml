@@ -1,0 +1,30 @@
+name: '&8⚗ &aPhòng Giả Kim'
+station-type: CRAFTING
+npc-name: 'Nhà Giả Kim'
+permission: 'forgeitems.station.giakim'
+max-slots: 54
+recipes:
+  craft-tinh-the-rong:
+    mode: CRAFTING
+    output:
+      type: MATERIAL
+      id: TINH_THE_RONG
+      amount: 1
+    crafting-time: 5
+    money-cost: 1500
+    required-level: 10
+    ingredients:
+    - 'vanilla{type=AMETHYST_SHARD,amount=6}'
+    - 'vanilla{type=BLAZE_POWDER,amount=4}'
+  craft-linh-duoc:
+    mode: CRAFTING
+    output:
+      type: CONSUMABLE
+      id: THUOC_THAN_HOI_PHUC
+      amount: 2
+    crafting-time: 3
+    money-cost: 800
+    required-level: 1
+    ingredients:
+    - 'vanilla{type=GOLDEN_APPLE,amount=1}'
+    - 'vanilla{type=GLOWSTONE_DUST,amount=4}'

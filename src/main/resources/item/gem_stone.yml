@@ -1,0 +1,60 @@
+NGOC_HUYET_LONG:
+  base:
+    material: REDSTONE
+    custom-model-data: 5001
+    name: '&c&lNgọc Huyết Long'
+    tier: EPIC
+    lore:
+    - '&7Kéo thả vào trang bị có ô ngọc &cĐỏ &7hoặc &dĐa sắc&7.'
+    attack-damage: 8
+    critical-strike-chance: 5
+    lifesteal: 3
+    gem-color: Red
+    success-rate: 85
+    destroy-on-fail: GEM
+    gem-upgrade-scaling: DEFAULT
+    item-type-restriction:
+    - SWORD
+    - AXE
+    - SPEAR
+    - DAGGER
+    - HAMMER
+    - ARMOR
+    required-level: 15
+    max-stack-size: 16
+    hide-enchants: true
+    hide-attributes: true
+    disable-crafting: true
+    disable-smelting: true
+    disable-repairing: true
+    disable-enchanting: true
+
+NGOC_THIEN_THANH:
+  base:
+    material: LAPIS_LAZULI
+    custom-model-data: 5002
+    name: '&9&lNgọc Thiên Thanh'
+    tier: RARE
+    lore:
+    - '&7Khuếch đại năng lượng ma pháp khi khảm vào ô &9Xanh dương&7.'
+    max-mana: 35
+    mana-regeneration: 2.5
+    skill-damage: 6
+    gem-color: Blue
+    success-rate: 90
+    destroy-on-fail: NONE
+    gem-upgrade-scaling: DEFAULT
+    item-type-restriction:
+    - STAFF
+    - TOME
+    - ARMOR
+    - RING
+    - AMULET
+    required-level: 10
+    max-stack-size: 16
+    hide-enchants: true
+    hide-attributes: true
+    disable-crafting: true
+    disable-smelting: true
+    disable-repairing: true
+    disable-enchanting: true

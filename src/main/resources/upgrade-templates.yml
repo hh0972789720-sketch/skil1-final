@@ -1,0 +1,24 @@
+# Mẫu nâng cấp trang bị (Upgrade Templates)
+WEAPON_DEFAULT:
+  name: 'Nâng cấp Vũ khí'
+  max-level: 10
+  destroy-on-fail: false
+  downgrade-on-fail: true
+  base-success-rate: 90
+  success-decay-per-level: 8
+  reference: 'UPGRADE_STONE_WEAPON'
+  scaling:
+    attack-damage: 3.5
+    critical-strike-power: 4
+
+ARMOR_DEFAULT:
+  name: 'Nâng cấp Giáp'
+  max-level: 10
+  destroy-on-fail: false
+  downgrade-on-fail: false
+  base-success-rate: 95
+  success-decay-per-level: 7
+  reference: 'UPGRADE_STONE_ARMOR'
+  scaling:
+    armor: 1.5
+    max-health: 5

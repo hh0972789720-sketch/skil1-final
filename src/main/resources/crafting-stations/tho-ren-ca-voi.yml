@@ -1,0 +1,46 @@
+name: '&8⚒ &bLò Rèn Cá Voi'
+station-type: CRAFTING
+npc-name: 'Thợ Rèn Cá Voi'
+permission: 'forgeitems.station.thoren'
+max-slots: 54
+recipes:
+  kiem-ca-voi:
+    mode: CRAFTING
+    output:
+      type: SWORD
+      id: KIEM_CA_VOI
+      amount: 1
+    crafting-time: 5
+    money-cost: 2000
+    required-level: 10
+    ingredients:
+    - 'vanilla{type=DIAMOND,amount=8}'
+    - 'vanilla{type=NETHERITE_INGOT,amount=1}'
+    - 'vanilla{type=BLAZE_ROD,amount=4}'
+  craft-long-kiem:
+    mode: CRAFTING
+    output:
+      type: SWORD
+      id: LONG_KIEM_HOANG_HON
+      amount: 1
+    crafting-time: 10
+    money-cost: 5000
+    required-level: 40
+    permission: 'forgeitems.craft.mythic'
+    ingredients:
+    - 'vanilla{type=NETHERITE_INGOT,amount=4}'
+    - 'vanilla{type=BLAZE_ROD,amount=6}'
+    - 'forgeitem{type=MATERIAL,id=TINH_THE_RONG,amount=2}'
+  craft-giap-long:
+    mode: CRAFTING
+    output:
+      type: ARMOR
+      id: GIAP_LONG_THAN
+      amount: 1
+    crafting-time: 8
+    money-cost: 4500
+    required-level: 35
+    ingredients:
+    - 'vanilla{type=NETHERITE_CHESTPLATE,amount=1}'
+    - 'vanilla{type=DIAMOND,amount=12}'
+    - 'forgeitem{type=MATERIAL,id=TINH_THE_RONG,amount=2}'

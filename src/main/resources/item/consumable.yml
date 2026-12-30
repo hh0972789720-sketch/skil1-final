@@ -1,0 +1,28 @@
+THUOC_THAN_HOI_PHUC:
+  base:
+    material: GOLDEN_APPLE
+    custom-model-data: 6001
+    name: '&a&lLinh Dược Hồi Phục'
+    tier: RARE
+    lore:
+    - '&7Uống ngay để hồi phục mạnh máu và mana.'
+    restore-health: 24
+    restore-mana: 45
+    restore-stamina: 35
+    restore-food: 6
+    item-cooldown: 12
+    effects:
+      regeneration:
+        duration: 8
+        amplifier: 1
+      absorption:
+        duration: 20
+        amplifier: 1
+    required-level: 1
+    max-stack-size: 16
+    hide-enchants: true
+    hide-attributes: true
+    disable-crafting: true
+    disable-smelting: true
+    disable-repairing: true
+    disable-enchanting: true

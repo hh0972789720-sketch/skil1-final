@@ -1,0 +1,43 @@
+name: '&8✦ &dĐài Phù Phép'
+station-type: CRAFTING
+npc-name: 'Thợ Phù Phép'
+permission: 'forgeitems.station.phuphep'
+max-slots: 54
+recipes:
+  craft-ngoc-do:
+    mode: CRAFTING
+    output:
+      type: GEM_STONE
+      id: NGOC_HUYET_LONG
+      amount: 1
+    crafting-time: 6
+    money-cost: 2500
+    required-level: 15
+    ingredients:
+    - 'vanilla{type=AMETHYST_SHARD,amount=8}'
+    - 'forgeitem{type=MATERIAL,id=TINH_THE_RONG,amount=1}'
+  craft-ngoc-xanh:
+    mode: CRAFTING
+    output:
+      type: GEM_STONE
+      id: NGOC_THIEN_THANH
+      amount: 1
+    crafting-time: 5
+    money-cost: 2000
+    required-level: 10
+    ingredients:
+    - 'vanilla{type=LAPIS_LAZULI,amount=16}'
+    - 'vanilla{type=AMETHYST_SHARD,amount=4}'
+  craft-truong-bang:
+    mode: CRAFTING
+    output:
+      type: STAFF
+      id: TRUONG_BANG_HOANG
+      amount: 1
+    crafting-time: 9
+    money-cost: 4800
+    required-level: 30
+    ingredients:
+    - 'vanilla{type=BLAZE_ROD,amount=6}'
+    - 'vanilla{type=PACKED_ICE,amount=16}'
+    - 'forgeitem{type=MATERIAL,id=TINH_THE_RONG,amount=2}'

@@ -1,0 +1,16 @@
+TINH_THE_RONG:
+  base:
+    material: NETHER_STAR
+    custom-model-data: 7001
+    name: '&#F59E0B&lTinh Thể Rồng'
+    tier: EPIC
+    lore:
+    - '&7Nguyên liệu hiếm dùng tại &6Lò Rèn Hắc Kim&7.'
+    max-stack-size: 64
+    hide-enchants: true
+    hide-attributes: true
+    disable-crafting: true
+    disable-smelting: true
+    disable-repairing: true
+    disable-enchanting: true
+    disable-interaction: true

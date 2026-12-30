@@ -1,0 +1,46 @@
+GIAP_LONG_THAN:
+  base:
+    material: NETHERITE_CHESTPLATE
+    custom-model-data: 3001
+    name: '&#F97316&lGiáp Long Thần'
+    tier: LEGENDARY
+    set: DRAGON_SLAYER
+    lore:
+    - '&7Rèn từ vảy Hỏa Long ngàn năm tuổi.'
+    armor: 14-18
+    armor-toughness: 6-8
+    max-health: 24-32
+    damage-reduction: 8-12
+    fire-damage-reduction: 25-35
+    knockback-resistance: 20-30
+    element:
+      fire:
+        defense: 18
+    gem-sockets:
+    - Green
+    - Red
+    upgrade:
+      template: ARMOR_DEFAULT
+      max: 10
+    ability:
+      ability-1:
+        type: TAUNT
+        mode: SNEAK
+        radius: 8
+        duration: 5
+        cooldown: 18
+        stamina: 18
+    enchants:
+      protection: 4
+    required-level: 40
+    required-class: 'WARRIOR'
+    max-durability: 3200
+    unbreakable: true
+    hide-enchants: true
+    hide-attributes: true
+    disable-crafting: true
+    disable-smelting: true
+    disable-repairing: true
+    disable-enchanting: true
+    soulbound: true
+    unstackable: true

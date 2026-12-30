@@ -1,0 +1,32 @@
+name: '&8▲ &6Bàn Nâng Cấp Trang Bị'
+station-type: UPGRADING
+npc-name: 'Thợ Nâng Cấp Cá Voi'
+permission: 'forgeitems.station.nangcap'
+max-slots: 54
+recipes:
+  upgrade-kiem-ca-voi:
+    mode: UPGRADING
+    output:
+      type: SWORD
+      id: KIEM_CA_VOI
+      amount: 1
+    crafting-time: 4
+    money-cost: 3000
+    required-level: 15
+    success-rate: 85
+    ingredients:
+    - 'vanilla{type=DIAMOND,amount=4}'
+    - 'vanilla{type=NETHERITE_INGOT,amount=1}'
+  upgrade-giap-long:
+    mode: UPGRADING
+    output:
+      type: ARMOR
+      id: GIAP_LONG_THAN
+      amount: 1
+    crafting-time: 6
+    money-cost: 4000
+    required-level: 35
+    success-rate: 75
+    ingredients:
+    - 'vanilla{type=NETHERITE_INGOT,amount=2}'
+    - 'forgeitem{type=MATERIAL,id=TINH_THE_RONG,amount=1}'

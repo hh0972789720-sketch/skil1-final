@@ -1,0 +1,53 @@
+TRUONG_BANG_HOANG:
+  base:
+    material: BLAZE_ROD
+    custom-model-data: 2010
+    name: '&#38BDF8&lTrượng Băng Hoàng'
+    tier: LEGENDARY
+    set: FROST_MONARCH
+    lore:
+    - '&7Vũ khí của pháp sư tối cao phương Bắc.'
+    - '&7Mỗi phát đánh đóng băng linh hồn kẻ thù.'
+    magic-damage: 32-42
+    max-mana: 80-110
+    mana-regeneration: 4-6
+    cooldown-reduction: 12-18
+    range: 14
+    element:
+      ice:
+        damage: 22
+        defense: 10
+    gem-sockets:
+    - Blue
+    - Blue
+    upgrade:
+      template: WEAPON_DEFAULT
+      max: 10
+    ability:
+      ability-1:
+        type: FROST_BOLT
+        mode: LEFT_CLICK
+        damage: 24
+        duration: 4
+        cooldown: 3
+        mana: 12
+      ability-2:
+        type: BLACK_HOLE
+        mode: SHIFT_RIGHT_CLICK
+        damage: 18
+        radius: 7.5
+        duration: 4.5
+        cooldown: 20
+        mana: 48
+    required-level: 38
+    required-class: 'MAGE'
+    max-durability: 1800
+    unbreakable: true
+    hide-enchants: true
+    hide-attributes: true
+    disable-crafting: true
+    disable-smelting: true
+    disable-repairing: true
+    disable-enchanting: true
+    two-handed: true
+    unstackable: true
