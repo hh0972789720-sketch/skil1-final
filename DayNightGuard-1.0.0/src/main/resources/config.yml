@@ -1,0 +1,69 @@
+# =========================================================
+# DayNightGuard v1.0.0 — Cấu hình chu kì Sáng / Tối
+# =========================================================
+
+cycle:
+  # Thời gian ban sáng (phút) — mặc định 20 phút
+  day-minutes: 20
+  # Thời gian ban tối (phút) — mặc định 20 phút
+  night-minutes: 20
+  # Pha bắt đầu khi mở server: DAY hoặc NIGHT
+  start-phase: DAY
+  # Chặn người chơi ngủ để bỏ qua ban đêm làm lệch chu kì
+  prevent-sleep-skip: true
+  # Danh sách thế giới áp dụng chu kì & luật rơi đồ
+  worlds:
+  - 'world'
+
+rules:
+  # Ban tối: true = rơi đồ khi chết (keepInventory = false)
+  drop-items-at-night: true
+  # Ban sáng: true = giữ đồ khi chết / tắt rơi đồ (keepInventory = true)
+  keep-items-at-day: true
+  # Ban sáng: giữ cả kinh nghiệm (EXP) khi được giữ đồ
+  keep-exp-with-items: true
+  # Đồng bộ gamerule keepInventory của thế giới theo từng pha
+  sync-gamerule: true
+
+notifications:
+  # Kênh thông báo: BOTH (cả Chat & Màn hình), TITLE (chỉ giữa màn hình), CHAT (chỉ khung chat)
+  channel: BOTH
+  title-timing:
+    fade-in: 10
+    stay: 60
+    fade-out: 20
+
+  night:
+    title: '&c&lTRỜI ĐÃ TỐI NGUY HIỂM'
+    subtitle: '&cCẩn thận! Đã bật rơi đồ khi chết.'
+    chat: '&c[Cảnh báo] &c&lTrời đã tối nguy hiểm! &7Đã &cbật rơi đồ khi chết&7.'
+    sound: 'ENTITY_WITHER_SPAWN'
+
+  day:
+    title: '&e&lNGUY HIỂM ĐÃ QUA AN TOÀN'
+    subtitle: '&eTrời đã sáng! Đã tắt rơi đồ khi chết.'
+    chat: '&e[Thông báo] &e&lNguy hiểm đã qua an toàn! &7Đã &atắt rơi đồ khi chết&7.'
+    sound: 'ENTITY_PLAYER_LEVELUP'
+
+bossbar:
+  enabled: true
+  day-text: '&e☀ Ban sáng &7| Còn lại: &f{time} &7| &aTắt rơi đồ'
+  night-text: '&c☾ Ban tối nguy hiểm &7| Còn lại: &f{time} &7| &cBật rơi đồ'
+
+special-drop:
+  # Bật/tắt sự kiện rơi vật phẩm đặc biệt định kỳ
+  enabled: true
+  # Thời gian lặp lại (phút) — mặc định 40 phút
+  interval-minutes: 40
+  # Thế giới và tọa độ chính xác nơi vật phẩm sẽ rơi
+  world: 'world'
+  x: 111
+  y: 111
+  z: 111
+  # Chế độ rơi: SINGLE (lưu 1 món mới nhất), RANDOM (chọn ngẫu nhiên), ALL (rơi toàn bộ)
+  mode: SINGLE
+  # Phát sáng (glowing) để người chơi dễ nhìn thấy vật phẩm rơi
+  glow: true
+  # Thông báo toàn server khi vật phẩm rơi
+  broadcast: '&6&l[VẬT PHẨM ĐẶC BIỆT] &eĐã rơi tại tọa độ &c({x}, {y}, {z}) &ethế giới &f{world}&e!'
+  sound: 'ENTITY_ENDER_DRAGON_GROWL'

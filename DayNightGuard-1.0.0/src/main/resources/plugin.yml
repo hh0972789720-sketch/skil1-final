@@ -1,0 +1,25 @@
+name: DayNightGuard
+version: '${project.version}'
+main: dev.daynightguard.DayNightGuardPlugin
+api-version: '1.21'
+author: CaVoiMC
+description: Chu ki Sang 20p / Toi 20p tu dong bat tat roi do khi chet
+
+commands:
+  daynight:
+    description: Quan ly chu ki Sang/Toi va luat roi do
+    aliases: [dn, sangtoi]
+    usage: /daynight <status|day|night|pause|resume|reload>
+  vatphamdacbiet:
+    description: Quan ly, mo GUI va xoa vat pham dac biet
+    aliases: [vpdb, specialdrop]
+    usage: /vatphamdacbiet <gui|soa <id>|xoa <id>|list|spawn [id]|time|clear>
+  themvatphamdacbiet:
+    description: Cam vat pham tren tay de them vat pham dac biet voi toa do, ID va thoi gian xuat hien
+    aliases: [tvpdb, addspecialdrop]
+    usage: /themvatphamdacbiet set <x> <y> <z> <id> [thoi-gian]
+
+permissions:
+  daynight.admin:
+    description: Quyen dieu khien chu ki Sang/Toi va vat pham dac biet
+    default: op
