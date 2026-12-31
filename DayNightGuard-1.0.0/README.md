@@ -31,7 +31,7 @@ Plugin Minecraft Paper / Spigot (1.21.1, Java 21) quản lý chu kì **Sáng 20 
    - `/themvatphamdacbiet set 111 111 111 kiem_ca_voi 40p`
    - Hoặc viết gọn: `/themvatphamdacbiet set 111.111.111 kiem_ca_voi 40` *(số trần = phút; hỗ trợ `30s`, `40p`, `40m`, `1h`)*
    - Nếu bỏ trống thời gian sẽ dùng mặc định **40 phút** trong `config.yml`.
-   - Lưu đúng vật phẩm đang cầm (giữ nguyên tên, lore, phù phép, CustomModelData & dữ liệu MMOItems/ForgeItems) theo **ID**, **tọa độ** và **thời gian xuất hiện riêng**.
+   - Lưu đúng vật phẩm đang cầm (giữ nguyên tên, lore, phù phép, CustomModelData & dữ liệu tùy chỉnh) theo **ID**, **tọa độ** và **thời gian xuất hiện riêng**.
 2. **Xem danh sách bằng GUI:**
    - `/vatphamdacbiet gui` — Mở rương 54 ô hiển thị tất cả vật phẩm đặc biệt (ID, tọa độ, chu kì và đếm ngược từng món).
    - Chuột trái: dịch chuyển tới tọa độ rơi · Chuột phải: thả rơi ngay · Shift + Chuột phải: xóa.
