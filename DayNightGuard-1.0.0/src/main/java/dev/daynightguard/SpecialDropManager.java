@@ -74,13 +74,26 @@ public class SpecialDropManager {
 
     private void tickOneSecond() {
         if (!enabled || entries.isEmpty()) return;
+
+        List<SpecialDropEntry> due = new ArrayList<>();
         for (SpecialDropEntry entry : new ArrayList<>(entries.values())) {
             long rem = remainingMap.getOrDefault(entry.id(), entry.intervalSeconds()) - 1L;
             if (rem <= 0L) {
                 remainingMap.put(entry.id(), Math.max(1L, entry.intervalSeconds()));
-                dropSingleEntry(entry);
+                due.add(entry);
             } else {
                 remainingMap.put(entry.id(), rem);
+            }
+        }
+
+        if (due.isEmpty()) return;
+        if (mode.equals("SINGLE")) {
+            dropSingleEntry(due.get(due.size() - 1));
+        } else if (mode.equals("RANDOM")) {
+            dropSingleEntry(due.get(ThreadLocalRandom.current().nextInt(due.size())));
+        } else {
+            for (SpecialDropEntry entry : due) {
+                dropSingleEntry(entry);
             }
         }
     }

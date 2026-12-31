@@ -1,6 +1,6 @@
 # DayNightGuard v1.0.0
 
-Plugin Minecraft Paper / Spigot (1.21.1, Java 21) quản lý chu kì **Sáng 20 phút / Tối 20 phút lặp lại** kết hợp tự động **bật/tắt rơi đồ khi chết**.
+Plugin Minecraft Paper (1.21.11, Java 21) quản lý chu kì **Sáng 20 phút / Tối 20 phút lặp lại** kết hợp tự động **bật/tắt rơi đồ khi chết**.
 
 ## Chức năng chính
 - **Khi trời tối**: Hiện thông báo chữ đỏ (&c&lTRỜI ĐÃ TỐI NGUY HIỂM) lên màn hình / khung chat, phát âm thanh cảnh báo và **bật rơi đồ khi chết**.

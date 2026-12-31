@@ -100,9 +100,12 @@ public class SpecialDropGUI implements Listener {
             player.sendMessage(ColorUtil.color("&aĐã xóa vật phẩm đặc biệt ID: &e" + id));
             open(player);
         } else if (event.getClick() == ClickType.RIGHT) {
-            manager.spawnById(id);
-            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.2f);
-            player.sendMessage(ColorUtil.color("&aĐã thả rơi vật phẩm ID &e" + id + " &angay lập tức!"));
+            if (manager.spawnById(id)) {
+                player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.2f);
+                player.sendMessage(ColorUtil.color("&aĐã thả rơi vật phẩm ID &e" + id + " &angay lập tức!"));
+            } else {
+                player.sendMessage(ColorUtil.color("&cKhông thể thả vật phẩm! Hãy kiểm tra thế giới được lưu trong ID &e" + id + "&c có đang hoạt động không."));
+            }
         } else if (event.getClick() == ClickType.LEFT) {
             World world = Bukkit.getWorld(entry.world());
             if (world != null) {

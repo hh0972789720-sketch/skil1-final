@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerBedEnterEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerJoinEvent;\nimport org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Duration;
@@ -232,6 +232,20 @@ public class CycleManager implements Listener {
         bossBar.setTitle(text);
         bossBar.setColor(currentPhase == Phase.NIGHT ? BarColor.RED : BarColor.YELLOW);
         bossBar.setProgress(Math.max(0.0, Math.min(1.0, progress)));
+    }
+
+    @EventHandler
+    public void onWorldLoad(WorldLoadEvent event) {
+        World world = event.getWorld();
+        if (!isManagedWorld(world)) return;
+        world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        world.setGameRule(GameRule.KEEP_INVENTORY, isKeepInventoryActive(currentPhase));
+        long duration = Math.max(20L, getCurrentDurationTicks());
+        double progress = Math.min(1.0, Math.max(0.0, (double) elapsedTicks / (double) duration));
+        long mcTime = currentPhase == Phase.DAY
+                ? 1000L + Math.round(progress * 11500.0)
+                : 13500L + Math.round(progress * 9500.0);
+        world.setTime(mcTime);
     }
 
     @EventHandler

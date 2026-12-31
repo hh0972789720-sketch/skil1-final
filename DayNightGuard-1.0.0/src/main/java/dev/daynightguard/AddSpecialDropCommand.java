@@ -37,7 +37,7 @@ public class AddSpecialDropCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (args.length < 3 || !args[0].equalsIgnoreCase("set")) {
+        if (args.length < 2 || !args[0].equalsIgnoreCase("set")) {
             player.sendMessage(ColorUtil.color("&eDùng: &f/" + label + " set <x> <y> <z> <id> [thời-gian]"));
             player.sendMessage(ColorUtil.color("&7Ví dụ: &f/" + label + " set 111 111 111 kiem_ca_voi 40p"));
             player.sendMessage(ColorUtil.color("&7Hoặc:  &f/" + label + " set 111.111.111 kiem_ca_voi 40"));
@@ -78,8 +78,8 @@ public class AddSpecialDropCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (id.isBlank()) {
-            player.sendMessage(ColorUtil.color("&cID không được để trống!"));
+        if (id.isBlank() || !id.matches("[a-zA-Z0-9_-]{1,32}")) {
+            player.sendMessage(ColorUtil.color("&cID chỉ được chứa chữ, số, dấu gạch dưới hoặc gạch ngang (tối đa 32 ký tự)!"));
             return true;
         }
 
